@@ -12,9 +12,18 @@ const userSchema = new mongoose.Schema({
   },
 
   // Volunteer details
-  branch: String,
-  year: String,
-  division: String,
+  branch: {
+    type: String,
+    enum: ["comps", "ai&ds", "extc", "it", "mech", "chem", "civil", "civil&infra"]
+  },
+  year: {
+    type: String,
+    enum: ["SE", "TE"]
+  },
+  division: {
+    type: String,
+    enum: ["A", "B", "C", "D"]
+  },
   rollNo: String
 });
 

@@ -11,6 +11,12 @@ router.post("/register", async (req, res) => {
   try {
     const { name, email, password, role } = req.body;
 
+    if (role && role !== "volunteer") {
+      return res.status(403).json({
+        message: "Only volunteer registration allowed. Apply for other roles after registering as a volunteer!"
+      });
+    }
+
     const existingUser = await User.findOne({ email });
     if (existingUser) {
       return res.status(400).json({ message: "User already exists" });
@@ -22,7 +28,7 @@ router.post("/register", async (req, res) => {
       name,
       email,
       password: hashedPassword,
-      role
+      role: "volunteer"
     });
 
     await user.save();
@@ -53,7 +59,7 @@ router.post("/login", async (req, res) => {
     const token = jwt.sign(
       { id: user._id, role: user.role },
       process.env.JWT_SECRET,
-      { expiresIn: "7d" }
+      { expiresIn: "1d" }
     );
 
     res.json({
