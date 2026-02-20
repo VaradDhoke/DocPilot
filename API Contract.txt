@@ -1,10 +1,113 @@
-POST : http://localhost:8080/api/auth/login
-POST : http://localhost:8080/api/auth/register
-GET : http://localhost:8080/api/protected//jwt test
-POST : http://localhost:8080/api/volunteers
-GET : http://localhost:8080/api/volunteers
-POST : http://localhost:8080/api/activities
-POST : http://localhost:8080/api/attendance/add-volunteers
-POST : http://localhost:8080/api/attendance/mark
-GET : http://localhost:8080/api/attendance/:activityId
-GET : http://localhost:8080GET /api/attendance/my
+Attendance App – API Documentation Base URL: https://YOUR_RENDER_URL/api
+
+  ----------------
+  AUTHENTICATION
+  ----------------
+
+All protected endpoints require header: Authorization: Bearer
+
+  ------
+  AUTH
+  ------
+
+1)  Register User POST /auth/register
+
+Request JSON: { “name”: “Rahul Patil”, “email”: “rahul@mail.com”,
+“password”: “123456”, “role”: “volunteer”, “branch”: “IT”, “year”: “3”,
+“division”: “A”, “rollNo”: “57” }
+
+Response: { “message”: “User registered successfully” }
+
+2)  Login POST /auth/login
+
+Request JSON: { “email”: “rahul@mail.com”, “password”: “123456” }
+
+Response: { “token”: “JWT_TOKEN”, “user”: { “id”: “USER_ID”, “name”:
+“Rahul Patil”, “role”: “volunteer” } }
+
+3)  Get All Users GET /auth/users Header: Authorization: Bearer TOKEN
+
+Response: [ { “_id”: “USER_ID”, “name”: “Rahul Patil”, “email”:
+“rahul@mail.com”, “role”: “volunteer”, “branch”: “IT”, “year”: “3”,
+“division”: “A”, “rollNo”: “57” }]
+
+  ------------
+  ACTIVITIES
+  ------------
+
+4)  Create Activity POST /activities Header: Authorization: Bearer TOKEN
+
+Request JSON: { “title”: “Streetplay at Marketplace”, “date”:
+“2026-02-20”, “coordinators”: [“USER_ID1”, “USER_ID2”] }
+
+Response: { “_id”: “ACTIVITY_ID”, “title”: “Streetplay at Marketplace”,
+“date”: “2026-02-20”, “coordinators”: [“USER_ID1”], “volunteers”: [] }
+
+5)  Get Activities GET /activities Header: Authorization: Bearer TOKEN
+
+Behavior: - Admin → All activities - Coordinator → Only assigned
+activities
+
+Response: [ { “_id”: “ACTIVITY_ID”, “title”: “Streetplay”, “date”:
+“2026-02-20”, “coordinators”: [ { “_id”: “USER_ID”, “name”: “Coord Name”
+} ], “volunteers”: [] }]
+
+  -----------------------
+  ACTIVITY – VOLUNTEERS
+  -----------------------
+
+6)  Add Volunteers to Activity POST /attendance/add-volunteers Header:
+    Authorization: Bearer TOKEN
+
+Request JSON: { “activityId”: “ACTIVITY_ID”, “volunteerIds”:
+[“USER_ID1”, “USER_ID2”] }
+
+Response: { “message”: “Volunteers added”, “activity”: { …updated
+activity… } }
+
+  ------------
+  ATTENDANCE
+  ------------
+
+7)  Mark Attendance POST /attendance/mark Header: Authorization: Bearer
+    TOKEN
+
+Request JSON: { “activityId”: “ACTIVITY_ID”, “attendanceData”: [ {
+“userId”: “USER_ID1”, “present”: true }, { “userId”: “USER_ID2”,
+“present”: false } ] }
+
+Response: { “message”: “Attendance marked successfully” }
+
+8)  Get Attendance for Activity GET /attendance/:activityId Header:
+    Authorization: Bearer TOKEN
+
+Response: [ { “_id”: “ATTENDANCE_ID”, “activity”: “ACTIVITY_ID”, “user”:
+{ “_id”: “USER_ID”, “name”: “Rahul Patil”, “branch”: “IT”, “year”: “3”,
+“division”: “A”, “rollNo”: “57” }, “present”: true }]
+
+9)  Logged-in User Attendance GET /attendance/my Header: Authorization:
+    Bearer TOKEN
+
+Response: [ { “_id”: “ATTENDANCE_ID”, “activity”: { “_id”:
+“ACTIVITY_ID”, “title”: “Streetplay”, “date”: “2026-02-20” }, “present”:
+true }]
+
+  --------------------
+  TOKEN VERIFICATION
+  --------------------
+
+10) Verify Token GET /protected Header: Authorization: Bearer TOKEN
+
+Response: { “message”: “Access granted”, “user”: { “id”: “USER_ID”,
+“role”: “admin” } }
+
+  --------------------
+  NOTES FOR FRONTEND
+  --------------------
+
+-   Store JWT after login
+-   Send Authorization header for protected routes
+-   Handle 401 / 403 errors
+
+Future Enhancements (Planned): - Volunteer search/select - QR
+attendance - Analytics - Export CSV/Excel
