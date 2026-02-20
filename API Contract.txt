@@ -1,0 +1,10 @@
+POST : http://localhost:8080/api/auth/login
+POST : http://localhost:8080/api/auth/register
+GET : http://localhost:8080/api/protected//jwt test
+POST : http://localhost:8080/api/volunteers
+GET : http://localhost:8080/api/volunteers
+POST : http://localhost:8080/api/activities
+POST : http://localhost:8080/api/attendance/add-volunteers
+POST : http://localhost:8080/api/attendance/mark
+GET : http://localhost:8080/api/attendance/:activityId
+GET : http://localhost:8080GET /api/attendance/my
