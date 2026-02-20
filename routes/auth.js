@@ -2,6 +2,7 @@ const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const authMiddleware = require("../middleware/authMiddleware");
 
 const router = express.Router();
 
@@ -73,6 +74,21 @@ router.post("/login", async (req, res) => {
 
   } catch (err) {
     res.status(500).json({ error: err.message });
+  }
+});
+
+router.get("/users", authMiddleware, async (req, res) => {
+  try{
+    if (req.user.role === "volunteer") {
+      return res.status(403).json({message: "Access denied."});
+    }
+
+    const users = await User.find().select("-password");
+
+    res.json(users);
+    
+  } catch (err) {
+    res.status(500).json({ error: err.message});
   }
 });
 
