@@ -50,4 +50,4 @@ export const login = async (req, res) => {
             message: "Invalid credentials",
         });
     }
-}
+};
