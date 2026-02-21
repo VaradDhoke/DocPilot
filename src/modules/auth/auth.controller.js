@@ -1,0 +1,53 @@
+import { submitUserData, verifyCredentials } from "./auth.service.js";
+
+export const register = async (req, res) => {
+    try{
+        const { email, password, ...rest } = req.body;
+        
+        if (!email || !password) {
+            return res.status(400).json({
+                success: false,
+                message: "Username and password are required",
+            });
+        }
+
+        await submitUserData({email, password, ...rest});
+
+        return res.status(200).json({
+            success: true,
+            message: "User Registered successfully",
+        });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to submit data",
+        });
+    }
+};
+
+export const login = async (req, res) => {
+    try{
+        const { email, password } = req.body;
+
+        if (!email || !password) {
+            return res.status(400).json({
+                success: false,
+                message: "Email and password are both required",
+            });
+        }
+
+        const result = await verifyCredentials(email, password);
+
+        return res.status(200).json({
+            success: true,
+            token: result.token,
+            role: result.role,
+        });
+    } catch (error) {
+        return res.status(401).json({
+            success: false,
+            message: "Invalid credentials",
+        });
+    }
+}
