@@ -5,7 +5,6 @@ const activitySchema = new mongoose.Schema(
         activityName: {
             type: String,
             required: true,
-            trim: true,
         },
 
         activityDate: {
@@ -14,18 +13,22 @@ const activitySchema = new mongoose.Schema(
         },
 
         coordinators: {
-            type: String,
+            type: [String],
             ref: "User",
             required: true,
         },
 
         volunteers: {
-            type: String,
+            type: [String],
             ref: "User",
-            required: true,
+            default: [],
         },
 
         photosLink: {
+            type: String,
+        },
+
+        hrs: {
             type: String,
         }
     },
