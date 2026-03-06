@@ -17,8 +17,9 @@ app.use(express.json({ limit: "10kb" }));
 // CORS configuration
 app.use(
   cors({
-    origin: false, // lock down by default
-    methods: ["POST", "GET"],
+    origin: ["http://localhost:5173"], // Allow Vite React dev server
+    methods: ["POST", "GET", "PUT", "DELETE"],
+    credentials: true,
   })
 );
 
