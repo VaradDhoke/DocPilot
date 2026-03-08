@@ -1,4 +1,4 @@
-import { fetchUserById, fetchUsers } from "./user.repository.js";
+import { fetchUserById, fetchUsers, updateUserById } from "./user.repository.js";
 
 export const getAllUsers = async () => {
     const { users, total } = await fetchUsers();
@@ -37,4 +37,40 @@ export const getDashboardUserDetails = async (userId) => {
     };
 
     return userDetails;
+};
+
+export const updateUserDetails = async (userId, updateData) => {
+    // Fields that are allowed to be updated by the user
+    const allowedFields = ["year", "branch", "div", "rollNo", "wantsPromotion"];
+    
+    // Filter the update data to only include allowed fields
+    const filteredData = {};
+    allowedFields.forEach((field) => {
+        if (updateData.hasOwnProperty(field)) {
+            filteredData[field] = updateData[field];
+        }
+    });
+
+    if (Object.keys(filteredData).length === 0) {
+        throw new Error("No valid fields provided for update");
+    }
+
+    const updatedUser = await updateUserById(userId, filteredData);
+
+    if (!updatedUser) {
+        throw new Error("User not found");
+    }
+
+    return {
+        id: updatedUser._id,
+        username: updatedUser.username,
+        email: updatedUser.email,
+        role: updatedUser.role,
+        year: updatedUser.year || "N/A",
+        branch: updatedUser.branch || "N/A",
+        div: updatedUser.div || "N/A",
+        rollNo: updatedUser.rollNo || "N/A",
+        wantsPromotion: updatedUser.wantsPromotion,
+        updatedAt: updatedUser.updatedAt,
+    };
 };
