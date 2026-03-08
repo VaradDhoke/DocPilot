@@ -2,16 +2,16 @@ import { submitUserData, verifyCredentials } from "./auth.service.js";
 
 export const register = async (req, res) => {
     try{
-        const { email, password, ...rest } = req.body;
+        const { username, email, password, ...rest } = req.body;
         
-        if (!email || !password) {
+        if (!email || !password || !username) {
             return res.status(400).json({
                 success: false,
                 message: "Username and password are required",
             });
         }
 
-        await submitUserData({email, password, ...rest});
+        await submitUserData({username, email, password, ...rest});
 
         return res.status(200).json({
             success: true,
