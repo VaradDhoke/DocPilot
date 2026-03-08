@@ -1,7 +1,7 @@
 import express from "express";
 import { authenticate } from "../../middleware/auth.middleware.js";
 import { authorizeRoles } from "../../middleware/role.middleware.js";
-import { registerActivity } from "./activity.controller.js";
+import { deleteActivity, registerActivity } from "./activity.controller.js";
 
 const router = express.Router()
 
@@ -77,6 +77,62 @@ router.post(
     authenticate,
     authorizeRoles("COORDINATOR"),
     registerActivity
+);
+
+/**
+ * @swagger
+ * /activity/deleteActivity/{id}:
+ *   delete:
+ *     summary: Delete an activity
+ *     tags: [Activities]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Activity ID
+ *     responses:
+ *       200:
+ *         description: Activity deleted successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: "Activity deleted successfully!"
+ *       401:
+ *         description: Unauthorized - authentication required
+ *       403:
+ *         description: Forbidden - insufficient permissions or not the coordinator
+ *       404:
+ *         description: Activity not found
+ *       500:
+ *         description: Internal server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: false
+ *                 message:
+ *                   type: string
+ *                   example: "Failed to delete activity!"
+ */
+router.delete(
+    "/deleteActivity/:id",
+    authenticate,
+    authorizeRoles("COORDINATOR"),
+    deleteActivity
 );
 
 export default router;

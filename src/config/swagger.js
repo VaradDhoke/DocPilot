@@ -21,6 +21,57 @@ const options = {
           bearerFormat: 'JWT',
         },
       },
+      schemas: {
+        Activity: {
+          type: 'object',
+          properties: {
+            _id: {
+              type: 'string',
+              description: 'Activity ID',
+            },
+            activityName: {
+              type: 'string',
+              description: 'Name of the activity',
+            },
+            activityDate: {
+              type: 'string',
+              description: 'Date of the activity',
+            },
+            coordinators: {
+              type: 'array',
+              items: {
+                type: 'string',
+              },
+              description: 'Array of coordinator IDs',
+            },
+            volunteers: {
+              type: 'array',
+              items: {
+                type: 'string',
+              },
+              description: 'Array of volunteer IDs',
+            },
+            photosLink: {
+              type: 'string',
+              description: 'Link to photos',
+            },
+            hrs: {
+              type: 'string',
+              description: 'Hours spent',
+            },
+            createdAt: {
+              type: 'string',
+              format: 'date-time',
+              description: 'Creation timestamp',
+            },
+            updatedAt: {
+              type: 'string',
+              format: 'date-time',
+              description: 'Last update timestamp',
+            },
+          },
+        },
+      },
     },
     security: [
       {
