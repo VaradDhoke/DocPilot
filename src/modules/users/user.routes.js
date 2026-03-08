@@ -1,7 +1,7 @@
 import express from "express";
 import { authenticate } from "../../middleware/auth.middleware.js";
 import { authorizeRoles } from "../../middleware/role.middleware.js";
-import { getUsers } from "./user.controller.js";
+import { getUserDashboard, getUsers } from "./user.controller.js";
 
 const router = express.Router();
 
@@ -60,6 +60,76 @@ router.get(
     authenticate,
     authorizeRoles("COORDINATOR"),
     getUsers
+);
+
+/**
+ * @swagger
+ * /users/getUserDashboard:
+ *   get:
+ *     summary: Get authenticated user's profile details
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: User profile data retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 user:
+ *                   type: object
+ *                   properties:
+ *                     id:
+ *                       type: string
+ *                     username:
+ *                       type: string
+ *                     email:
+ *                       type: string
+ *                     role:
+ *                       type: string
+ *                       enum: [VOLUNTEER, COORDINATOR, ADMIN]
+ *                     year:
+ *                       type: string
+ *                       enum: [SE, TE]
+ *                     branch:
+ *                       type: string
+ *                     div:
+ *                       type: string
+ *                     rollNo:
+ *                       type: string
+ *                     wantsPromotion:
+ *                       type: boolean
+ *                     createdAt:
+ *                       type: string
+ *                       format: date-time
+ *                     updatedAt:
+ *                       type: string
+ *                       format: date-time
+ *       401:
+ *         description: Unauthorized - authentication required
+ *       500:
+ *         description: Internal server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: false
+ *                 message:
+ *                   type: string
+ *                   example: "Failed to fetch dashboard data"
+ */
+router.get(
+    "/getUserDashboard",
+    authenticate,
+    getUserDashboard
 );
 
 export default router;

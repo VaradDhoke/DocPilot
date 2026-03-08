@@ -6,3 +6,7 @@ export const fetchUsers = async () => {
     return {users, total};
 };
 
+export const fetchUserById = async (userId) => {
+    return User.findById(userId);
+};
+
