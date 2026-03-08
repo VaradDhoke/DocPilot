@@ -22,3 +22,11 @@ export const addActivityToUser = async (userId, activityId) => {
     );
 };
 
+export const removeActivityFromUser = async (userId, activityId) => {
+    return User.findByIdAndUpdate(
+        userId,
+        { $pull: { activities: activityId } },
+        { new: true }
+    );
+};
+

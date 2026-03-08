@@ -1,7 +1,7 @@
 import express from "express";
 import { authenticate } from "../../middleware/auth.middleware.js";
 import { authorizeRoles } from "../../middleware/role.middleware.js";
-import { addVolunteers, deleteActivity, registerActivity, updateActivity } from "./activity.controller.js";
+import { addVolunteers, deleteActivity, registerActivity, removeVolunteers, updateActivity } from "./activity.controller.js";
 
 const router = express.Router()
 
@@ -286,6 +286,80 @@ router.put(
     authenticate,
     authorizeRoles("COORDINATOR"),
     updateActivity
+);
+
+/**
+ * @swagger
+ * /activity/removeVolunteers/{activityId}:
+ *   delete:
+ *     summary: Remove volunteers from an activity
+ *     tags: [Activities]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: activityId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Activity ID
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - volunteers
+ *             properties:
+ *               volunteers:
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *                 description: Array of user IDs to remove as volunteers
+ *     responses:
+ *       200:
+ *         description: Volunteers removed successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: "Volunteers removed successfully"
+ *                 activity:
+ *                   $ref: '#/components/schemas/Activity'
+ *       400:
+ *         description: Bad request - invalid volunteers array
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: false
+ *                 message:
+ *                   type: string
+ *                   example: "Volunteers must be a non-empty array"
+ *       401:
+ *         description: Unauthorized - authentication required
+ *       403:
+ *         description: Forbidden - user is not a coordinator of this activity
+ *       404:
+ *         description: Activity not found
+ *       500:
+ *         description: Internal server error
+ */
+router.delete(
+    "/removeVolunteers/:activityId",
+    authenticate,
+    authorizeRoles("COORDINATOR"),
+    removeVolunteers
 );
 
 export default router;

@@ -23,3 +23,11 @@ export const addVolunteersToActivity = async (activityId, volunteerIds) => {
         { new: true }
     );
 };
+
+export const removeVolunteersFromActivity = async (activityId, volunteerIds) => {
+    return Activity.findByIdAndUpdate(
+        activityId,
+        { $pull: { volunteers: { $in: volunteerIds } } },
+        { new: true }
+    );
+};

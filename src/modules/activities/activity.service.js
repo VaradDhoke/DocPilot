@@ -1,5 +1,5 @@
-import { addActivityToUser, fetchUserById } from "../users/user.repository.js";
-import { addVolunteersToActivity, createActivity, deleteActivity, findActivityById, updateActivityById } from "./activity.repository.js";
+import { addActivityToUser, fetchUserById, removeActivityFromUser } from "../users/user.repository.js";
+import { addVolunteersToActivity, createActivity, deleteActivity, findActivityById, removeVolunteersFromActivity, updateActivityById } from "./activity.repository.js";
 
 export const submitActivityData = async (activityData) => {
     return createActivity(activityData);
@@ -54,6 +54,27 @@ export const addVolunteersToActivityService = async (activityId, volunteerIds) =
             continue;
         }
         await addActivityToUser(volunteerId, activityId);
+    }
+
+    return updatedActivity;
+};
+
+export const removeVolunteersFromActivityService = async (activityId, volunteerIds) => {
+    // Remove volunteers from activity
+    const updatedActivity = await removeVolunteersFromActivity(activityId, volunteerIds);
+
+    if (!updatedActivity) {
+        throw new Error("Activity not found");
+    }
+
+    // Remove activity from each volunteer's activities list
+    for (const volunteerId of volunteerIds) {
+        const user = await fetchUserById(volunteerId);
+        if (!user) {
+            console.warn(`User ${volunteerId} not found`);
+            continue;
+        }
+        await removeActivityFromUser(volunteerId, activityId);
     }
 
     return updatedActivity;
