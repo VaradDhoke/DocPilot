@@ -14,3 +14,11 @@ export const updateUserById = async (userId, updateData) => {
     return User.findByIdAndUpdate(userId, updateData, { new: true });
 };
 
+export const addActivityToUser = async (userId, activityId) => {
+    return User.findByIdAndUpdate(
+        userId,
+        { $addToSet: { activities: activityId } },
+        { new: true }
+    );
+};
+

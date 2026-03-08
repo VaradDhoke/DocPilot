@@ -1,4 +1,4 @@
-import { getActivityById, removeActivityData, submitActivityData } from "./activity.service.js";
+import { addVolunteersToActivityService, getActivityById, removeActivityData, submitActivityData } from "./activity.service.js";
 
 export const registerActivity = async (req, res) => {
     try{
@@ -54,6 +54,53 @@ export const deleteActivity = async (req, res) => {
         return res.status(500).json({
             success: false,
             message: "Failed to delete activity!",
+        });
+    }
+};
+
+export const addVolunteers = async (req, res) => {
+    try {
+        const { activityId } = req.params;
+        const { volunteers } = req.body;
+
+        // Check if activity exists
+        const activity = await getActivityById(activityId);
+        if (!activity) {
+            return res.status(404).json({
+                success: false,
+                message: "Activity not found",
+            });
+        }
+
+        // Check if user is a coordinator of this activity
+        if (!activity.coordinators.includes(req.user.id)) {
+            return res.status(403).json({
+                success: false,
+                message: "You are not authorized to add volunteers to this activity",
+            });
+        }
+
+        // Validate volunteers array
+        if (!Array.isArray(volunteers) || volunteers.length === 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Volunteers must be a non-empty array",
+            });
+        }
+
+        // Add volunteers to activity and update their activities field
+        const updatedActivity = await addVolunteersToActivityService(activityId, volunteers);
+
+        return res.status(200).json({
+            success: true,
+            message: "Volunteers added successfully",
+            activity: updatedActivity,
+        });
+    } catch (error) {
+        console.error(error);
+        return res.status(400).json({
+            success: false,
+            message: error.message || "Failed to add volunteers",
         });
     }
 };

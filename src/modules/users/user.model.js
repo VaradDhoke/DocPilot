@@ -49,6 +49,12 @@ const userSchema = new mongoose.Schema(
             type: Boolean,
             default: false,
         },
+
+        activities: {
+            type: [String],
+            ref: "Activity",
+            default: [],
+        },
     },
     {
         timestamps: true,

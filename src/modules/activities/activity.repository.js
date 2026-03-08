@@ -11,3 +11,11 @@ export const findActivityById = async (activityId) => {
 export const deleteActivity = async (activityId) => {
     return Activity.findByIdAndDelete(activityId);
 };
+
+export const addVolunteersToActivity = async (activityId, volunteerIds) => {
+    return Activity.findByIdAndUpdate(
+        activityId,
+        { $addToSet: { volunteers: { $each: volunteerIds } } },
+        { new: true }
+    );
+};
