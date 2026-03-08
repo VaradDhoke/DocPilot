@@ -8,6 +8,10 @@ export const findActivityById = async (activityId) => {
     return Activity.findById(activityId);
 };
 
+export const updateActivityById = async (activityId, updateData) => {
+    return Activity.findByIdAndUpdate(activityId, updateData, { new: true });
+};
+
 export const deleteActivity = async (activityId) => {
     return Activity.findByIdAndDelete(activityId);
 };

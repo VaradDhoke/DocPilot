@@ -1,5 +1,5 @@
 import { addActivityToUser, fetchUserById } from "../users/user.repository.js";
-import { addVolunteersToActivity, createActivity, deleteActivity, findActivityById } from "./activity.repository.js";
+import { addVolunteersToActivity, createActivity, deleteActivity, findActivityById, updateActivityById } from "./activity.repository.js";
 
 export const submitActivityData = async (activityData) => {
     return createActivity(activityData);
@@ -7,6 +7,31 @@ export const submitActivityData = async (activityData) => {
 
 export const getActivityById = async (activityId) => {
     return findActivityById(activityId);
+};
+
+export const updateActivityDetails = async (activityId, updateData) => {
+    // Fields that are allowed to be updated by coordinators
+    const allowedFields = ["activityName", "activityDate", "photosLink", "hrs"];
+
+    // Filter the update data to only include allowed fields
+    const filteredData = {};
+    allowedFields.forEach((field) => {
+        if (updateData.hasOwnProperty(field)) {
+            filteredData[field] = updateData[field];
+        }
+    });
+
+    if (Object.keys(filteredData).length === 0) {
+        throw new Error("No valid fields provided for update");
+    }
+
+    const updatedActivity = await updateActivityById(activityId, filteredData);
+
+    if (!updatedActivity) {
+        throw new Error("Activity not found");
+    }
+
+    return updatedActivity;
 };
 
 export const removeActivityData = async (activityId) => {

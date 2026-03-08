@@ -1,7 +1,7 @@
 import express from "express";
 import { authenticate } from "../../middleware/auth.middleware.js";
 import { authorizeRoles } from "../../middleware/role.middleware.js";
-import { addVolunteers, deleteActivity, registerActivity } from "./activity.controller.js";
+import { addVolunteers, deleteActivity, registerActivity, updateActivity } from "./activity.controller.js";
 
 const router = express.Router()
 
@@ -207,6 +207,85 @@ router.post(
     authenticate,
     authorizeRoles("COORDINATOR"),
     addVolunteers
+);
+
+/**
+ * @swagger
+ * /activity/updateActivity/{activityId}:
+ *   put:
+ *     summary: Update activity details
+ *     tags: [Activities]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: activityId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Activity ID
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               activityName:
+ *                 type: string
+ *                 description: Name of the activity
+ *               activityDate:
+ *                 type: string
+ *                 description: Date of the activity
+ *               photosLink:
+ *                 type: string
+ *                 description: Link to photos
+ *               hrs:
+ *                 type: string
+ *                 description: Hours spent
+ *     responses:
+ *       200:
+ *         description: Activity updated successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: "Activity updated successfully"
+ *                 activity:
+ *                   $ref: '#/components/schemas/Activity'
+ *       400:
+ *         description: Bad request - invalid fields or no valid fields provided
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: false
+ *                 message:
+ *                   type: string
+ *                   example: "No valid fields provided for update"
+ *       401:
+ *         description: Unauthorized - authentication required
+ *       403:
+ *         description: Forbidden - user is not a coordinator of this activity
+ *       404:
+ *         description: Activity not found
+ *       500:
+ *         description: Internal server error
+ */
+router.put(
+    "/updateActivity/:activityId",
+    authenticate,
+    authorizeRoles("COORDINATOR"),
+    updateActivity
 );
 
 export default router;
