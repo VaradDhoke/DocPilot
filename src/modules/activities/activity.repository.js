@@ -31,3 +31,7 @@ export const removeVolunteersFromActivity = async (activityId, volunteerIds) => 
         { new: true }
     );
 };
+
+export const findActivitiesByIds = async (activityIds) => {
+    return Activity.find({ _id: { $in: activityIds } });
+};

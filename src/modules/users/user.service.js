@@ -1,4 +1,4 @@
-import { fetchUserById, fetchUsers, updateUserById } from "./user.repository.js";
+import { fetchUserById, fetchUsers, getUserActivities, updateUserById } from "./user.repository.js";
 
 export const getAllUsers = async () => {
     const { users, total } = await fetchUsers();
@@ -73,4 +73,22 @@ export const updateUserDetails = async (userId, updateData) => {
         wantsPromotion: updatedUser.wantsPromotion,
         updatedAt: updatedUser.updatedAt,
     };
+};
+
+export const getUserParticipatedActivities = async (userId) => {
+    const activities = await getUserActivities(userId);
+    
+    const activityData = activities.map((activity) => ({
+        id: activity._id,
+        activityName: activity.activityName,
+        description: activity.description,
+        date: activity.date,
+        location: activity.location,
+        coordinators: activity.coordinators,
+        volunteers: activity.volunteers,
+        createdAt: activity.createdAt,
+        updatedAt: activity.updatedAt,
+    }));
+    
+    return activityData;
 };

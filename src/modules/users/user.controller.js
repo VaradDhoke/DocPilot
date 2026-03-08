@@ -1,4 +1,4 @@
-import { getAllUsers, getDashboardUserDetails, updateUserDetails } from "./user.service.js";
+import { getAllUsers, getDashboardUserDetails, getUserParticipatedActivities, updateUserDetails } from "./user.service.js";
 
 export const getUsers = async (req, res) => {
     try {
@@ -50,6 +50,33 @@ export const updateUserProfile = async (req, res) => {
         return res.status(400).json({
             success: false,
             message: error.message || "Failed to update profile",
+        });
+    }
+};
+
+export const getUserActivities = async (req, res) => {
+    try {
+        const { userId } = req.params;
+
+        // Allow users to view their own activities, coordinators/admins can view any
+        if (req.user.id !== userId && !["COORDINATOR", "ADMIN"].includes(req.user.role)) {
+            return res.status(403).json({
+                success: false,
+                message: "Access denied",
+            });
+        }
+
+        const result = await getUserParticipatedActivities(userId);
+
+        return res.status(200).json({
+            success: true,
+            activities: result,
+        });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({
+            success: false,
+            message: error.message || "Failed to fetch user activities",
         });
     }
 };

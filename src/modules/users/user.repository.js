@@ -1,3 +1,4 @@
+import { findActivitiesByIds } from "../activities/activity.repository.js";
 import User from "./user.model.js";
 
 export const fetchUsers = async () => {
@@ -28,5 +29,14 @@ export const removeActivityFromUser = async (userId, activityId) => {
         { $pull: { activities: activityId } },
         { new: true }
     );
+};
+
+export const getUserActivities = async (userId) => {
+    const user = await User.findById(userId).select('activities');
+    if (!user) {
+        throw new Error("User not found");
+    }
+    const activities = await findActivitiesByIds(user.activities);
+    return activities;
 };
 

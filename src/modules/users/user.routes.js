@@ -1,7 +1,7 @@
 import express from "express";
 import { authenticate } from "../../middleware/auth.middleware.js";
 import { authorizeRoles } from "../../middleware/role.middleware.js";
-import { getUserDashboard, getUsers, updateUserProfile } from "./user.controller.js";
+import { getUserActivities, getUserDashboard, getUsers, updateUserProfile } from "./user.controller.js";
 
 const router = express.Router();
 
@@ -226,6 +226,75 @@ router.put(
     "/updateProfile",
     authenticate,
     updateUserProfile
+);
+
+/**
+ * @swagger
+ * /users/{userId}/activities:
+ *   get:
+ *     summary: Get all activities a user has participated in
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: userId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID of the user
+ *     responses:
+ *       200:
+ *         description: Activities retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 activities:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       id:
+ *                         type: string
+ *                       activityName:
+ *                         type: string
+ *                       description:
+ *                         type: string
+ *                       date:
+ *                         type: string
+ *                         format: date
+ *                       location:
+ *                         type: string
+ *                       coordinators:
+ *                         type: array
+ *                         items:
+ *                           type: string
+ *                       volunteers:
+ *                         type: array
+ *                         items:
+ *                           type: string
+ *                       createdAt:
+ *                         type: string
+ *                         format: date-time
+ *                       updatedAt:
+ *                         type: string
+ *                         format: date-time
+ *       401:
+ *         description: Unauthorized - authentication required
+ *       403:
+ *         description: Forbidden - access denied
+ *       500:
+ *         description: Internal server error
+ */
+router.get(
+    "/:userId/activities",
+    authenticate,
+    getUserActivities
 );
 
 export default router;
