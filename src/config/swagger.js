@@ -11,6 +11,11 @@ const options = {
     servers: [
       {
         url: 'http://localhost:8080/api',
+        description: 'Local development server',
+      },
+      {
+        url: 'https://docpilot-t2rn.onrender.com/api',
+        description: 'Production server',
       },
     ],
     components: {
