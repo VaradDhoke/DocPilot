@@ -1,7 +1,15 @@
 import express from "express";
 import { authenticate } from "../../middleware/auth.middleware.js";
 import { authorizeRoles } from "../../middleware/role.middleware.js";
+import { validate } from "../../middleware/validate.middleware.js";
 import { addVolunteers, deleteActivity, registerActivity, removeVolunteers, updateActivity } from "./activity.controller.js";
+import {
+    activityDeleteParamsSchema,
+    activityIdParamsSchema,
+    activityVolunteersBodySchema,
+    registerActivityBodySchema,
+    updateActivityBodySchema,
+} from "../../validators/activities/activity.schemas.js";
 
 const router = express.Router()
 
@@ -76,6 +84,7 @@ router.post(
     "/registerActivity",
     authenticate,
     authorizeRoles("COORDINATOR"),
+    validate({ body: registerActivityBodySchema }),
     registerActivity
 );
 
@@ -132,6 +141,7 @@ router.delete(
     "/deleteActivity/:id",
     authenticate,
     authorizeRoles("COORDINATOR"),
+    validate({ params: activityDeleteParamsSchema }),
     deleteActivity
 );
 
@@ -206,6 +216,10 @@ router.post(
     "/addVolunteers/:activityId",
     authenticate,
     authorizeRoles("COORDINATOR"),
+    validate({
+        params: activityIdParamsSchema,
+        body: activityVolunteersBodySchema,
+    }),
     addVolunteers
 );
 
@@ -285,6 +299,10 @@ router.put(
     "/updateActivity/:activityId",
     authenticate,
     authorizeRoles("COORDINATOR"),
+    validate({
+        params: activityIdParamsSchema,
+        body: updateActivityBodySchema,
+    }),
     updateActivity
 );
 
@@ -359,6 +377,10 @@ router.delete(
     "/removeVolunteers/:activityId",
     authenticate,
     authorizeRoles("COORDINATOR"),
+    validate({
+        params: activityIdParamsSchema,
+        body: activityVolunteersBodySchema,
+    }),
     removeVolunteers
 );
 

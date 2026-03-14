@@ -1,6 +1,8 @@
 import express from 'express';
 import { authenticate } from '../../middleware/auth.middleware.js';
+import { validate } from '../../middleware/validate.middleware.js';
 import { login, logout, register } from './auth.controller.js';
+import { loginBodySchema, registerBodySchema } from '../../validators/auth/auth.schemas.js';
 
 const router = express.Router();
 
@@ -74,6 +76,7 @@ const router = express.Router();
  */
 router.post(
     "/register",
+    validate({ body: registerBodySchema }),
     register
 );
 
@@ -148,6 +151,7 @@ router.post(
  */
 router.post(
     "/login",
+    validate({ body: loginBodySchema }),
     login
 );
 

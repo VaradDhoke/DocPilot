@@ -1,7 +1,9 @@
 import express from "express";
 import { authenticate } from "../../middleware/auth.middleware.js";
 import { authorizeRoles } from "../../middleware/role.middleware.js";
+import { validate } from "../../middleware/validate.middleware.js";
 import { getUserActivities, getUserDashboard, getUsers, updateUserProfile } from "./user.controller.js";
+import { updateUserProfileBodySchema, userIdParamsSchema } from "../../validators/users/user.schemas.js";
 
 const router = express.Router();
 
@@ -225,6 +227,7 @@ router.get(
 router.put(
     "/updateProfile",
     authenticate,
+    validate({ body: updateUserProfileBodySchema }),
     updateUserProfile
 );
 
@@ -294,6 +297,7 @@ router.put(
 router.get(
     "/:userId/activities",
     authenticate,
+    validate({ params: userIdParamsSchema }),
     getUserActivities
 );
 
