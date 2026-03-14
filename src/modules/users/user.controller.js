@@ -13,8 +13,8 @@ export const getUsers = async (req, res) => {
         console.error(error);
         return res.status(500).json({
             success: false,
+            error: {},
             message: "Failed to fetch users",
-            data: {},
         });
     }
 };
@@ -34,8 +34,8 @@ export const getUserDashboard = async (req, res) => {
         console.error(error);
         return res.status(500).json({
             success: false,
+            error: {},
             message: "Failed to fetch dashboard data",
-            data: {},
         });
     }
 };
@@ -57,8 +57,8 @@ export const updateUserProfile = async (req, res) => {
         console.error(error);
         return res.status(400).json({
             success: false,
+            error: {},
             message: error.message || "Failed to update profile",
-            data: {},
         });
     }
 };
@@ -71,8 +71,8 @@ export const getUserActivities = async (req, res) => {
         if (req.user.id !== userId && !["COORDINATOR", "ADMIN"].includes(req.user.role)) {
             return res.status(403).json({
                 success: false,
+                error: {},
                 message: "Access denied",
-                data: {},
             });
         }
 
@@ -89,8 +89,8 @@ export const getUserActivities = async (req, res) => {
         console.error(error);
         return res.status(500).json({
             success: false,
+            error: {},
             message: error.message || "Failed to fetch user activities",
-            data: {},
         });
     }
 };

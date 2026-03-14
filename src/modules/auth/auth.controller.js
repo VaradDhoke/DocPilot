@@ -7,6 +7,7 @@ export const register = async (req, res) => {
         if (!email || !password || !username) {
             return res.status(400).json({
                 success: false,
+                error: {},
                 message: "Username and password are required",
             });
         }
@@ -21,8 +22,8 @@ export const register = async (req, res) => {
         console.error(error);
         return res.status(500).json({
             success: false,
+            error: {},
             message: "Failed to submit data",
-            data: {},
         });
     }
 };
@@ -34,6 +35,7 @@ export const login = async (req, res) => {
         if (!email || !password) {
             return res.status(400).json({
                 success: false,
+                error: {},
                 message: "Email and password are both required",
             });
         }
@@ -51,8 +53,8 @@ export const login = async (req, res) => {
     } catch (error) {
         return res.status(401).json({
             success: false,
+            error: {},
             message: "Invalid credentials",
-            data: {},
         });
     }
 };
@@ -72,8 +74,8 @@ export const logout = async (req, res) => {
         console.error(error);
         return res.status(500).json({
             success: false,
+            error: {},
             message: "Failed to logout",
-            data: {},
         });
     }
 };

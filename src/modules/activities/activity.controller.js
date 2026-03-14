@@ -17,8 +17,8 @@ export const registerActivity = async (req, res) => {
         console.error(error);
         return res.status(500).json({
             success: false,
+            error: {},
             message: "Failed to register activity!",
-            data: {},
         });
     }
 };
@@ -32,8 +32,8 @@ export const deleteActivity = async (req, res) => {
         if (!activity) {
             return res.status(404).json({
                 success: false,
+                error: {},
                 message: "Activity not found",
-                data: {},
             });
         }
 
@@ -41,8 +41,8 @@ export const deleteActivity = async (req, res) => {
         if (!activity.coordinators.includes(req.user.id)) {
             return res.status(403).json({
                 success: false,
+                error: {},
                 message: "You are not authorized to delete this activity",
-                data: {},
             });
         }
 
@@ -56,8 +56,8 @@ export const deleteActivity = async (req, res) => {
         console.error(error);
         return res.status(500).json({
             success: false,
+            error: {},
             message: "Failed to delete activity!",
-            data: {},
         });
     }
 };
@@ -72,8 +72,8 @@ export const addVolunteers = async (req, res) => {
         if (!activity) {
             return res.status(404).json({
                 success: false,
+                error: {},
                 message: "Activity not found",
-                data: {},
             });
         }
 
@@ -81,8 +81,8 @@ export const addVolunteers = async (req, res) => {
         if (!activity.coordinators.includes(req.user.id)) {
             return res.status(403).json({
                 success: false,
+                error: {},
                 message: "You are not authorized to add volunteers to this activity",
-                data: {},
             });
         }
 
@@ -108,8 +108,8 @@ export const addVolunteers = async (req, res) => {
         console.error(error);
         return res.status(400).json({
             success: false,
+            error: {},
             message: error.message || "Failed to add volunteers",
-            data: {},
         });
     }
 };
@@ -124,8 +124,8 @@ export const updateActivity = async (req, res) => {
         if (!activity) {
             return res.status(404).json({
                 success: false,
+                error: {},
                 message: "Activity not found",
-                data: {},
             });
         }
 
@@ -133,8 +133,8 @@ export const updateActivity = async (req, res) => {
         if (!activity.coordinators.includes(req.user.id)) {
             return res.status(403).json({
                 success: false,
+                error: {},
                 message: "You are not authorized to update this activity",
-                data: {},
             });
         }
 
@@ -152,8 +152,8 @@ export const updateActivity = async (req, res) => {
         console.error(error);
         return res.status(400).json({
             success: false,
+            error: {},
             message: error.message || "Failed to update activity",
-            data: {},
         });
     }
 };
@@ -168,8 +168,8 @@ export const removeVolunteers = async (req, res) => {
         if (!activity) {
             return res.status(404).json({
                 success: false,
+                error: {},
                 message: "Activity not found",
-                data: {},
             });
         }
 
@@ -177,8 +177,8 @@ export const removeVolunteers = async (req, res) => {
         if (!activity.coordinators.includes(req.user.id)) {
             return res.status(403).json({
                 success: false,
+                error: {},
                 message: "You are not authorized to remove volunteers from this activity",
-                data: {},
             });
         }
 
@@ -186,8 +186,8 @@ export const removeVolunteers = async (req, res) => {
         if (!Array.isArray(volunteers) || volunteers.length === 0) {
             return res.status(400).json({
                 success: false,
+                error: {},
                 message: "Volunteers must be a non-empty array",
-                data: {},
             });
         }
 
@@ -205,8 +205,8 @@ export const removeVolunteers = async (req, res) => {
         console.error(error);
         return res.status(400).json({
             success: false,
+            error: {},
             message: error.message || "Failed to remove volunteers",
-            data: {},
         });
     }
 };
