@@ -18,6 +18,7 @@ export const registerActivity = async (req, res) => {
         return res.status(500).json({
             success: false,
             message: "Failed to register activity!",
+            data: {},
         });
     }
 };
@@ -32,6 +33,7 @@ export const deleteActivity = async (req, res) => {
             return res.status(404).json({
                 success: false,
                 message: "Activity not found",
+                data: {},
             });
         }
 
@@ -40,6 +42,7 @@ export const deleteActivity = async (req, res) => {
             return res.status(403).json({
                 success: false,
                 message: "You are not authorized to delete this activity",
+                data: {},
             });
         }
 
@@ -54,6 +57,7 @@ export const deleteActivity = async (req, res) => {
         return res.status(500).json({
             success: false,
             message: "Failed to delete activity!",
+            data: {},
         });
     }
 };
@@ -69,6 +73,7 @@ export const addVolunteers = async (req, res) => {
             return res.status(404).json({
                 success: false,
                 message: "Activity not found",
+                data: {},
             });
         }
 
@@ -77,6 +82,7 @@ export const addVolunteers = async (req, res) => {
             return res.status(403).json({
                 success: false,
                 message: "You are not authorized to add volunteers to this activity",
+                data: {},
             });
         }
 
@@ -94,13 +100,16 @@ export const addVolunteers = async (req, res) => {
         return res.status(200).json({
             success: true,
             message: "Volunteers added successfully",
-            activity: updatedActivity,
+            data: {
+                activity: updatedActivity,
+            },
         });
     } catch (error) {
         console.error(error);
         return res.status(400).json({
             success: false,
             message: error.message || "Failed to add volunteers",
+            data: {},
         });
     }
 };
@@ -116,6 +125,7 @@ export const updateActivity = async (req, res) => {
             return res.status(404).json({
                 success: false,
                 message: "Activity not found",
+                data: {},
             });
         }
 
@@ -124,6 +134,7 @@ export const updateActivity = async (req, res) => {
             return res.status(403).json({
                 success: false,
                 message: "You are not authorized to update this activity",
+                data: {},
             });
         }
 
@@ -133,13 +144,16 @@ export const updateActivity = async (req, res) => {
         return res.status(200).json({
             success: true,
             message: "Activity updated successfully",
-            activity: updatedActivity,
+            data: {
+                activity: updatedActivity,
+            },
         });
     } catch (error) {
         console.error(error);
         return res.status(400).json({
             success: false,
             message: error.message || "Failed to update activity",
+            data: {},
         });
     }
 };
@@ -155,6 +169,7 @@ export const removeVolunteers = async (req, res) => {
             return res.status(404).json({
                 success: false,
                 message: "Activity not found",
+                data: {},
             });
         }
 
@@ -163,6 +178,7 @@ export const removeVolunteers = async (req, res) => {
             return res.status(403).json({
                 success: false,
                 message: "You are not authorized to remove volunteers from this activity",
+                data: {},
             });
         }
 
@@ -171,6 +187,7 @@ export const removeVolunteers = async (req, res) => {
             return res.status(400).json({
                 success: false,
                 message: "Volunteers must be a non-empty array",
+                data: {},
             });
         }
 
@@ -180,13 +197,16 @@ export const removeVolunteers = async (req, res) => {
         return res.status(200).json({
             success: true,
             message: "Volunteers removed successfully",
-            activity: updatedActivity,
+            data: {
+                activity: updatedActivity,
+            },
         });
     } catch (error) {
         console.error(error);
         return res.status(400).json({
             success: false,
             message: error.message || "Failed to remove volunteers",
+            data: {},
         });
     }
 };

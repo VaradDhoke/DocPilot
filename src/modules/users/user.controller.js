@@ -6,13 +6,15 @@ export const getUsers = async (req, res) => {
 
         return res.status(200).json({
             success: true,
-            ...result,
+            message: "Users retrieved successfully",
+            data: result,
         });
     } catch (error) {
         console.error(error);
         return res.status(500).json({
             success: false,
             message: "Failed to fetch users",
+            data: {},
         });
     }
 };
@@ -23,13 +25,17 @@ export const getUserDashboard = async (req, res) => {
 
         return res.status(200).json({
             success: true,
-            user: result,
+            message: "Dashboard data retrieved successfully",
+            data: {
+                user: result,
+            },
         });
     } catch (error) {
         console.error(error);
         return res.status(500).json({
             success: false,
             message: "Failed to fetch dashboard data",
+            data: {},
         });
     }
 };
@@ -43,13 +49,16 @@ export const updateUserProfile = async (req, res) => {
         return res.status(200).json({
             success: true,
             message: "Profile updated successfully",
-            user: result,
+            data: {
+                user: result,
+            },
         });
     } catch (error) {
         console.error(error);
         return res.status(400).json({
             success: false,
             message: error.message || "Failed to update profile",
+            data: {},
         });
     }
 };
@@ -63,6 +72,7 @@ export const getUserActivities = async (req, res) => {
             return res.status(403).json({
                 success: false,
                 message: "Access denied",
+                data: {},
             });
         }
 
@@ -70,13 +80,17 @@ export const getUserActivities = async (req, res) => {
 
         return res.status(200).json({
             success: true,
-            activities: result,
+            message: "User activities retrieved successfully",
+            data: {
+                activities: result,
+            },
         });
     } catch (error) {
         console.error(error);
         return res.status(500).json({
             success: false,
             message: error.message || "Failed to fetch user activities",
+            data: {},
         });
     }
 };

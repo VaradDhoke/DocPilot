@@ -22,6 +22,7 @@ export const register = async (req, res) => {
         return res.status(500).json({
             success: false,
             message: "Failed to submit data",
+            data: {},
         });
     }
 };
@@ -41,13 +42,17 @@ export const login = async (req, res) => {
 
         return res.status(200).json({
             success: true,
-            token: result.token,
-            role: result.role,
+            message: "Login successful",
+            data: {
+                token: result.token,
+                role: result.role,
+            },
         });
     } catch (error) {
         return res.status(401).json({
             success: false,
             message: "Invalid credentials",
+            data: {},
         });
     }
 };
@@ -61,12 +66,14 @@ export const logout = async (req, res) => {
         return res.status(200).json({
             success: true,
             message: "Logged out successfully",
+            data: {},
         });
     } catch (error) {
         console.error(error);
         return res.status(500).json({
             success: false,
             message: "Failed to logout",
+            data: {},
         });
     }
 };

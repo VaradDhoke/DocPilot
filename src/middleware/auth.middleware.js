@@ -8,6 +8,7 @@ export const authenticate = (req, res, next) => {
             return res.status(401).json({
                 success: false,
                 message: "Authorization token missing",
+                data: {},
             });
         }
 
@@ -25,6 +26,7 @@ export const authenticate = (req, res, next) => {
         return res.status(401).json({
             success: false,
             message: "Invalid or expired token",
+            data: {},
         });
     }
 };
