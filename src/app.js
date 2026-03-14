@@ -20,7 +20,7 @@ app.use(express.json({ limit: "10kb" }));
 app.use(
   cors({
     origin: false, // lock down by default
-    methods: ["POST", "GET"],
+    methods: ["POST", "GET", "PUT", "DELETE"],
   })
 );
 
