@@ -1,5 +1,6 @@
 import express from 'express';
-import { login, register } from './auth.controller.js';
+import { authenticate } from '../../middleware/auth.middleware.js';
+import { login, logout, register } from './auth.controller.js';
 
 const router = express.Router();
 
@@ -148,6 +149,50 @@ router.post(
 router.post(
     "/login",
     login
+);
+
+/**
+ * @swagger
+ * /auth/logout:
+ *   post:
+ *     summary: Logout user
+ *     tags: [Auth]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Logout successful
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: "Logged out successfully"
+ *       401:
+ *         description: Unauthorized - authentication required
+ *       500:
+ *         description: Internal server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: false
+ *                 message:
+ *                   type: string
+ *                   example: "Failed to logout"
+ */
+router.post(
+    "/logout",
+    authenticate,
+    logout
 );
 
 export default router;

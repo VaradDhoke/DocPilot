@@ -51,3 +51,22 @@ export const login = async (req, res) => {
         });
     }
 };
+
+export const logout = async (req, res) => {
+    try {
+        // In JWT-based authentication, logout is typically handled client-side
+        // by removing the token. This endpoint provides a clean API response.
+        // Future enhancement: implement token blacklisting for server-side invalidation
+
+        return res.status(200).json({
+            success: true,
+            message: "Logged out successfully",
+        });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to logout",
+        });
+    }
+};
