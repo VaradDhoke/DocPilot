@@ -104,6 +104,23 @@ router.get(
  *                       type: string
  *                     rollNo:
  *                       type: string
+ *                     promotionRequests:
+ *                       type: array
+ *                       items:
+ *                         type: object
+ *                         properties:
+ *                           requestedRole:
+ *                             type: string
+ *                             enum: [COORDINATOR, ADMIN]
+ *                           appliedAt:
+ *                             type: string
+ *                             format: date-time
+ *                           expiresAt:
+ *                             type: string
+ *                             format: date-time
+ *                           status:
+ *                             type: string
+ *                             enum: [PENDING, APPROVED, EXPIRED, REJECTED]
  *                     createdAt:
  *                       type: string
  *                       format: date-time

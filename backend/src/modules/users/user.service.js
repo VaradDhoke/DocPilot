@@ -31,6 +31,7 @@ export const getDashboardUserDetails = async (userId) => {
         branch: user.branch || "N/A",
         div: user.div || "N/A",
         rollNo: user.rollNo || "N/A",
+        promotionRequests: user.promotionRequests || [],
         createdAt: user.createdAt,
         updatedAt: user.updatedAt,
     };
