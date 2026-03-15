@@ -2,8 +2,8 @@ import express from "express";
 import { authenticate } from "../../middleware/auth.middleware.js";
 import { authorizeRoles } from "../../middleware/role.middleware.js";
 import { validate } from "../../middleware/validate.middleware.js";
-import { updateUserProfileBodySchema, userIdParamsSchema, approvePromotionBodySchema } from "../../validators/users/user.schemas.js";
-import { applyPromotion, getPromotionRequests, approvePromotion, getUserActivities, getUserDashboard, getUsers, updateUserProfile } from "./user.controller.js";
+import { approvePromotionBodySchema, updateUserProfileBodySchema, userIdParamsSchema } from "../../validators/users/user.schemas.js";
+import { applyPromotion, approvePromotion, getPromotionRequests, getUserActivities, getUserDashboard, getUsers, updateUserProfile } from "./user.controller.js";
 
 const router = express.Router();
 

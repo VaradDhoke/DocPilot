@@ -1,4 +1,4 @@
-import { applyForPromotion, getAllUsers, getDashboardUserDetails, getUserParticipatedActivities, updateUserDetails, getPendingPromotionRequests, approvePromotionRequest } from "./user.service.js";
+import { applyForPromotion, approvePromotionRequest, getAllUsers, getDashboardUserDetails, getPendingPromotionRequests, getUserParticipatedActivities, updateUserDetails } from "./user.service.js";
 
 export const getUsers = async (req, res) => {
     try {
