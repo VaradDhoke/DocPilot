@@ -5,8 +5,10 @@ import rateLimit from 'express-rate-limit';
 import routes from './modules/index.js';
 import swaggerUi from 'swagger-ui-express';
 import swaggerSpec from './config/swagger.js';
+import morgan from 'morgan';
 
 const app = express();
+app.use(morgan('dev')); // Logging middleware
 
 /* ------------------ Global Middleware ------------------ */
 
