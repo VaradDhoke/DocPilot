@@ -1,4 +1,4 @@
-import { addPromotionRequest, fetchUserById, fetchUsers, getUserActivities, updateUserById } from "./user.repository.js";
+import { addPromotionRequest, fetchUserById, fetchUsers, getUserActivities, updateUserById, fetchUsersWithPendingPromotions, updatePromotionRequestStatus, updateUserRole } from "./user.repository.js";
 
 export const getAllUsers = async () => {
     const { users, total } = await fetchUsers();
@@ -135,5 +135,60 @@ export const applyForPromotion = async (userId) => {
         message: `Promotion request to ${requestedRole} submitted successfully. Valid for 1 hour.`,
         requestedRole,
         expiresAt,
+    };
+};
+
+export const getPendingPromotionRequests = async () => {
+    const users = await fetchUsersWithPendingPromotions();
+    
+    const requests = [];
+    users.forEach(user => {
+        user.promotionRequests.forEach((request, index) => {
+            if (request.status === "PENDING" && new Date() < request.expiresAt) {
+                requests.push({
+                    userId: user._id,
+                    username: user.username,
+                    email: user.email,
+                    currentRole: user.role,
+                    requestedRole: request.requestedRole,
+                    appliedAt: request.appliedAt,
+                    expiresAt: request.expiresAt,
+                    requestIndex: index,
+                });
+            }
+        });
+    });
+    
+    return requests;
+};
+
+export const approvePromotionRequest = async (userId, requestIndex) => {
+    const user = await fetchUserById(userId);
+    
+    if (!user) {
+        throw new Error("User not found");
+    }
+
+    if (!user.promotionRequests[requestIndex] || user.promotionRequests[requestIndex].status !== "PENDING") {
+        throw new Error("Invalid promotion request");
+    }
+
+    const request = user.promotionRequests[requestIndex];
+    
+    // Check if request has expired
+    if (new Date() > request.expiresAt) {
+        await updatePromotionRequestStatus(userId, requestIndex, "EXPIRED");
+        throw new Error("Promotion request has expired");
+    }
+
+    // Update user role
+    const updatedUser = await updateUserRole(userId, request.requestedRole);
+    
+    // Update request status
+    await updatePromotionRequestStatus(userId, requestIndex, "APPROVED");
+
+    return {
+        message: `User ${updatedUser.username} has been promoted to ${request.requestedRole}`,
+        newRole: request.requestedRole,
     };
 };

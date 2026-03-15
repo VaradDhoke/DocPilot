@@ -2,8 +2,8 @@ import express from "express";
 import { authenticate } from "../../middleware/auth.middleware.js";
 import { authorizeRoles } from "../../middleware/role.middleware.js";
 import { validate } from "../../middleware/validate.middleware.js";
-import { updateUserProfileBodySchema, userIdParamsSchema } from "../../validators/users/user.schemas.js";
-import { applyPromotion, getUserActivities, getUserDashboard, getUsers, updateUserProfile } from "./user.controller.js";
+import { updateUserProfileBodySchema, userIdParamsSchema, approvePromotionBodySchema } from "../../validators/users/user.schemas.js";
+import { applyPromotion, getPromotionRequests, approvePromotion, getUserActivities, getUserDashboard, getUsers, updateUserProfile } from "./user.controller.js";
 
 const router = express.Router();
 
@@ -363,6 +363,143 @@ router.post(
     "/apply-promotion",
     authenticate,
     applyPromotion
+);
+
+/**
+ * @swagger
+ * /users/promotion-requests:
+ *   get:
+ *     summary: Get all pending promotion requests
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Promotion requests retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: "Promotion requests retrieved successfully"
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     requests:
+ *                       type: array
+ *                       items:
+ *                         type: object
+ *                         properties:
+ *                           userId:
+ *                             type: string
+ *                           username:
+ *                             type: string
+ *                           email:
+ *                             type: string
+ *                           currentRole:
+ *                             type: string
+ *                             enum: [VOLUNTEER, COORDINATOR, ADMIN]
+ *                           requestedRole:
+ *                             type: string
+ *                             enum: [COORDINATOR, ADMIN]
+ *                           appliedAt:
+ *                             type: string
+ *                             format: date-time
+ *                           expiresAt:
+ *                             type: string
+ *                             format: date-time
+ *                           requestIndex:
+ *                             type: integer
+ *       401:
+ *         description: Unauthorized - authentication required
+ *       403:
+ *         description: Forbidden - admin access required
+ *       500:
+ *         description: Internal server error
+ */
+router.get(
+    "/promotion-requests",
+    authenticate,
+    authorizeRoles("ADMIN"),
+    getPromotionRequests
+);
+
+/**
+ * @swagger
+ * /users/approve-promotion/{userId}:
+ *   post:
+ *     summary: Approve a promotion request
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: userId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID of the user whose promotion request to approve
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               requestIndex:
+ *                 type: integer
+ *                 description: Index of the promotion request in the user's promotionRequests array
+ *                 example: 0
+ *     responses:
+ *       200:
+ *         description: Promotion approved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: "User john_doe has been promoted to COORDINATOR"
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     newRole:
+ *                       type: string
+ *                       enum: [COORDINATOR, ADMIN]
+ *       400:
+ *         description: Bad request - invalid request or expired
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: false
+ *                 message:
+ *                   type: string
+ *       401:
+ *         description: Unauthorized - authentication required
+ *       403:
+ *         description: Forbidden - admin access required
+ *       500:
+ *         description: Internal server error
+ */
+router.post(
+    "/approve-promotion/:userId",
+    authenticate,
+    authorizeRoles("ADMIN"),
+    validate({ params: userIdParamsSchema, body: approvePromotionBodySchema }),
+    approvePromotion
 );
 
 export default router;

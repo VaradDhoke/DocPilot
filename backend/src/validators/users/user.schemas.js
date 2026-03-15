@@ -21,3 +21,9 @@ export const updateUserProfileBodySchema = z
   .refine((value) => Object.keys(value).length > 0, {
     message: "At least one updatable field is required",
   });
+
+export const approvePromotionBodySchema = z
+  .object({
+    requestIndex: z.number().int().min(0),
+  })
+  .strict();

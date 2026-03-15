@@ -48,3 +48,28 @@ export const addPromotionRequest = async (userId, promotionRequest) => {
     );
 };
 
+export const fetchUsersWithPendingPromotions = async () => {
+    return User.find({
+        "promotionRequests.status": "PENDING",
+        "promotionRequests.expiresAt": { $gt: new Date() }
+    }).select('username email role promotionRequests');
+};
+
+export const updatePromotionRequestStatus = async (userId, requestIndex, status) => {
+    const user = await User.findById(userId);
+    if (!user || !user.promotionRequests[requestIndex]) {
+        throw new Error("User or promotion request not found");
+    }
+
+    user.promotionRequests[requestIndex].status = status;
+    return user.save();
+};
+
+export const updateUserRole = async (userId, newRole) => {
+    return User.findByIdAndUpdate(
+        userId,
+        { role: newRole },
+        { new: true }
+    );
+};
+
