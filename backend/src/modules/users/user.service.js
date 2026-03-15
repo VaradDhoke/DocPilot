@@ -1,4 +1,4 @@
-import { fetchUserById, fetchUsers, getUserActivities, updateUserById, addPromotionRequest } from "./user.repository.js";
+import { addPromotionRequest, fetchUserById, fetchUsers, getUserActivities, updateUserById } from "./user.repository.js";
 
 export const getAllUsers = async () => {
     const { users, total } = await fetchUsers();
