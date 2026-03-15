@@ -19,7 +19,7 @@ app.use(express.json({ limit: "10kb" }));
 // CORS configuration
 app.use(
   cors({
-    origin: false, // lock down by default
+    origin: process.env.CORS_ORIGIN,
     methods: ["POST", "GET", "PUT", "DELETE"],
   })
 );
