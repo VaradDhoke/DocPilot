@@ -20,6 +20,7 @@ const Navbar = () => {
               <Link to="/dashboard" className="hover:underline">Dashboard</Link>
               {user.role === 'COORDINATOR' && <Link to="/activities" className="hover:underline">Activities</Link>}
               {(user.role === 'COORDINATOR' || user.role === 'ADMIN') && <Link to="/users" className="hover:underline">Users</Link>}
+              {user.role === 'ADMIN' && <Link to="/promotion-requests" className="hover:underline">Promotion Requests</Link>}
               <span>Welcome, {user.role}</span>
               <button onClick={handleLogout} className="bg-red-500 px-4 py-2 rounded">Logout</button>
             </>
