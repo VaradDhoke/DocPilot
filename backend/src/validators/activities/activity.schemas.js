@@ -21,8 +21,8 @@ export const registerActivityBodySchema = z
     activityName: nonEmptyStringSchema,
     activityDate: nonEmptyStringSchema,
     volunteers: volunteersSchema.optional(),
-    photosLink: optionalTrimmedStringSchema,
-    hrs: optionalTrimmedStringSchema,
+    photosLink: optionalTrimmedStringSchema.optional(),
+    hrs: optionalTrimmedStringSchema.optional(),
   })
   .strict();
 
@@ -30,8 +30,8 @@ export const updateActivityBodySchema = z
   .object({
     activityName: nonEmptyStringSchema.optional(),
     activityDate: nonEmptyStringSchema.optional(),
-    photosLink: optionalTrimmedStringSchema,
-    hrs: optionalTrimmedStringSchema,
+    photosLink: optionalTrimmedStringSchema.optional(),
+    hrs: optionalTrimmedStringSchema.optional(),
   })
   .strict()
   .refine((value) => Object.keys(value).length > 0, {

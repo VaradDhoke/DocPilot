@@ -2,7 +2,7 @@ import express from "express";
 import { authenticate } from "../../middleware/auth.middleware.js";
 import { authorizeRoles } from "../../middleware/role.middleware.js";
 import { validate } from "../../middleware/validate.middleware.js";
-import { getUserActivities, getUserDashboard, getUsers, updateUserProfile } from "./user.controller.js";
+import { getUserActivities, getUserDashboard, getUsers, updateUserProfile, applyPromotion } from "./user.controller.js";
 import { updateUserProfileBodySchema, userIdParamsSchema } from "../../validators/users/user.schemas.js";
 
 const router = express.Router();
@@ -104,8 +104,6 @@ router.get(
  *                       type: string
  *                     rollNo:
  *                       type: string
- *                     wantsPromotion:
- *                       type: boolean
  *                     createdAt:
  *                       type: string
  *                       format: date-time
@@ -164,9 +162,6 @@ router.get(
  *               rollNo:
  *                 type: string
  *                 description: Roll number
- *               wantsPromotion:
- *                 type: boolean
- *                 description: Whether user wants promotion
  *     responses:
  *       200:
  *         description: Profile updated successfully
@@ -202,8 +197,6 @@ router.get(
  *                       type: string
  *                     rollNo:
  *                       type: string
- *                     wantsPromotion:
- *                       type: boolean
  *                     updatedAt:
  *                       type: string
  *                       format: date-time
@@ -299,6 +292,60 @@ router.get(
     authenticate,
     validate({ params: userIdParamsSchema }),
     getUserActivities
+);
+
+/**
+ * @swagger
+ * /users/apply-promotion:
+ *   post:
+ *     summary: Apply for role promotion
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Promotion application submitted successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: "Promotion request to COORDINATOR submitted successfully. Valid for 1 hour."
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     requestedRole:
+ *                       type: string
+ *                       enum: [COORDINATOR, ADMIN]
+ *                     expiresAt:
+ *                       type: string
+ *                       format: date-time
+ *       400:
+ *         description: Bad request - invalid role or active request exists
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: false
+ *                 message:
+ *                   type: string
+ *       401:
+ *         description: Unauthorized - authentication required
+ *       500:
+ *         description: Internal server error
+ */
+router.post(
+    "/apply-promotion",
+    authenticate,
+    applyPromotion
 );
 
 export default router;

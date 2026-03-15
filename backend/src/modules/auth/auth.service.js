@@ -17,7 +17,7 @@ export const submitUserData = async (userData) => {
         ...userData,
         passwordHash: passwordHash,
         role: "VOLUNTEER",
-        wantsPromotion: false,
+        promotionRequests: [],
     });
 };
 

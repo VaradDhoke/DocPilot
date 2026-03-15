@@ -16,7 +16,6 @@ export const updateUserProfileBodySchema = z
     branch: branchSchema.optional(),
     div: divisionSchema.optional(),
     rollNo: optionalTrimmedStringSchema,
-    wantsPromotion: z.boolean().optional(),
   })
   .strict()
   .refine((value) => Object.keys(value).length > 0, {

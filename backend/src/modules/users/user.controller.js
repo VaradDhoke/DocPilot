@@ -1,4 +1,4 @@
-import { getAllUsers, getDashboardUserDetails, getUserParticipatedActivities, updateUserDetails } from "./user.service.js";
+import { getAllUsers, getDashboardUserDetails, getUserParticipatedActivities, updateUserDetails, applyForPromotion } from "./user.service.js";
 
 export const getUsers = async (req, res) => {
     try {
@@ -91,6 +91,28 @@ export const getUserActivities = async (req, res) => {
             success: false,
             error: {},
             message: error.message || "Failed to fetch user activities",
+        });
+    }
+};
+
+export const applyPromotion = async (req, res) => {
+    try {
+        const result = await applyForPromotion(req.user.id);
+
+        return res.status(200).json({
+            success: true,
+            message: result.message,
+            data: {
+                requestedRole: result.requestedRole,
+                expiresAt: result.expiresAt,
+            },
+        });
+    } catch (error) {
+        console.error(error);
+        return res.status(400).json({
+            success: false,
+            error: {},
+            message: error.message || "Failed to apply for promotion",
         });
     }
 };

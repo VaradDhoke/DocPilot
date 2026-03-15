@@ -1,4 +1,4 @@
-import { fetchUserById, fetchUsers, getUserActivities, updateUserById } from "./user.repository.js";
+import { fetchUserById, fetchUsers, getUserActivities, updateUserById, addPromotionRequest } from "./user.repository.js";
 
 export const getAllUsers = async () => {
     const { users, total } = await fetchUsers();
@@ -31,7 +31,6 @@ export const getDashboardUserDetails = async (userId) => {
         branch: user.branch || "N/A",
         div: user.div || "N/A",
         rollNo: user.rollNo || "N/A",
-        wantsPromotion: user.wantsPromotion,
         createdAt: user.createdAt,
         updatedAt: user.updatedAt,
     };
@@ -41,7 +40,7 @@ export const getDashboardUserDetails = async (userId) => {
 
 export const updateUserDetails = async (userId, updateData) => {
     // Fields that are allowed to be updated by the user
-    const allowedFields = ["year", "branch", "div", "rollNo", "wantsPromotion"];
+    const allowedFields = ["year", "branch", "div", "rollNo"];
     
     // Filter the update data to only include allowed fields
     const filteredData = {};
@@ -70,7 +69,6 @@ export const updateUserDetails = async (userId, updateData) => {
         branch: updatedUser.branch || "N/A",
         div: updatedUser.div || "N/A",
         rollNo: updatedUser.rollNo || "N/A",
-        wantsPromotion: updatedUser.wantsPromotion,
         updatedAt: updatedUser.updatedAt,
     };
 };
@@ -91,4 +89,50 @@ export const getUserParticipatedActivities = async (userId) => {
     }));
     
     return activityData;
+};
+
+export const applyForPromotion = async (userId) => {
+    const user = await fetchUserById(userId);
+    
+    if (!user) {
+        throw new Error("User not found");
+    }
+
+    // Determine requested role based on current role
+    let requestedRole;
+    if (user.role === "VOLUNTEER") {
+        requestedRole = "COORDINATOR";
+    } else if (user.role === "COORDINATOR") {
+        requestedRole = "ADMIN";
+    } else {
+        throw new Error("Invalid role for promotion application");
+    }
+
+    // Check for active pending promotion request
+    const activeRequest = user.promotionRequests.find(
+        (req) => req.status === "PENDING" && new Date() < req.expiresAt
+    );
+
+    if (activeRequest) {
+        throw new Error("You already have an active promotion request. Please wait for it to expire or be processed.");
+    }
+
+    // Create new promotion request
+    const appliedAt = new Date();
+    const expiresAt = new Date(appliedAt.getTime() + 60 * 60 * 1000); // 1 hour
+
+    const promotionRequest = {
+        requestedRole,
+        appliedAt,
+        expiresAt,
+        status: "PENDING",
+    };
+
+    const updatedUser = await addPromotionRequest(userId, promotionRequest);
+
+    return {
+        message: `Promotion request to ${requestedRole} submitted successfully. Valid for 1 hour.`,
+        requestedRole,
+        expiresAt,
+    };
 };

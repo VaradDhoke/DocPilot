@@ -40,3 +40,11 @@ export const getUserActivities = async (userId) => {
     return activities;
 };
 
+export const addPromotionRequest = async (userId, promotionRequest) => {
+    return User.findByIdAndUpdate(
+        userId,
+        { $push: { promotionRequests: promotionRequest } },
+        { new: true }
+    );
+};
+

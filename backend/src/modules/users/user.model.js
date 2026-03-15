@@ -45,9 +45,28 @@ const userSchema = new mongoose.Schema(
             type: String,
         },
 
-        wantsPromotion: {
-            type: Boolean,
-            default: false,
+        promotionRequests: {
+            type: [{
+                requestedRole: {
+                    type: String,
+                    enum: ["COORDINATOR", "ADMIN"],
+                    required: true,
+                },
+                appliedAt: {
+                    type: Date,
+                    default: Date.now,
+                },
+                expiresAt: {
+                    type: Date,
+                    required: true,
+                },
+                status: {
+                    type: String,
+                    enum: ["PENDING", "APPROVED", "EXPIRED", "REJECTED"],
+                    default: "PENDING",
+                },
+            }],
+            default: [],
         },
 
         activities: {
