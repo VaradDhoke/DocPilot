@@ -60,7 +60,7 @@ const router = express.Router();
 router.get(
     "/getUsers",
     authenticate,
-    authorizeRoles("COORDINATOR"),
+    authorizeRoles("COORDINATOR", "ADMIN"),
     getUsers
 );
 

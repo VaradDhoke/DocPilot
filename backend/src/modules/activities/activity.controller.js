@@ -1,4 +1,25 @@
-import { addVolunteersToActivityService, getActivityById, removeActivityData, removeVolunteersFromActivityService, submitActivityData, updateActivityDetails } from "./activity.service.js";
+import { addVolunteersToActivityService, getActivityById, getCoordinatorActivities, removeActivityData, removeVolunteersFromActivityService, submitActivityData, updateActivityDetails } from "./activity.service.js";
+
+export const getMyActivities = async (req, res) => {
+    try {
+        const activities = await getCoordinatorActivities(req.user.id);
+
+        return res.status(200).json({
+            success: true,
+            message: "Activities retrieved successfully",
+            data: {
+                activities,
+            },
+        });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({
+            success: false,
+            error: {},
+            message: "Failed to fetch activities",
+        });
+    }
+};
 
 export const registerActivity = async (req, res) => {
     try{

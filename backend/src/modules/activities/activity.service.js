@@ -1,5 +1,5 @@
 import { addActivityToUser, fetchUserById, removeActivityFromUser } from "../users/user.repository.js";
-import { addVolunteersToActivity, createActivity, deleteActivity, findActivityById, removeVolunteersFromActivity, updateActivityById } from "./activity.repository.js";
+import { addVolunteersToActivity, createActivity, deleteActivity, findActivitiesByCoordinatorId, findActivityById, removeVolunteersFromActivity, updateActivityById } from "./activity.repository.js";
 
 export const submitActivityData = async (activityData) => {
     return createActivity(activityData);
@@ -7,6 +7,10 @@ export const submitActivityData = async (activityData) => {
 
 export const getActivityById = async (activityId) => {
     return findActivityById(activityId);
+};
+
+export const getCoordinatorActivities = async (coordinatorId) => {
+    return findActivitiesByCoordinatorId(coordinatorId);
 };
 
 export const updateActivityDetails = async (activityId, updateData) => {

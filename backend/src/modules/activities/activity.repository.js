@@ -35,3 +35,7 @@ export const removeVolunteersFromActivity = async (activityId, volunteerIds) => 
 export const findActivitiesByIds = async (activityIds) => {
     return Activity.find({ _id: { $in: activityIds } });
 };
+
+export const findActivitiesByCoordinatorId = async (coordinatorId) => {
+    return Activity.find({ coordinators: coordinatorId }).sort({ createdAt: -1 });
+};
