@@ -1,36 +1,73 @@
-import { Route, BrowserRouter as Router, Routes } from 'react-router-dom';
-import Navbar from './components/Navbar';
+import { Routes, Route, Navigate } from 'react-router-dom';
+import { useAuth } from './hooks/useAuth';
 import ProtectedRoute from './components/ProtectedRoute';
-import { AuthProvider } from './context/AuthContext';
-import ActivityList from './pages/ActivityList';
-import CreateActivity from './pages/CreateActivity';
-import Dashboard from './pages/Dashboard';
+import AppLayout from './components/layout/AppLayout';
 import Login from './pages/Login';
-import PromotionRequests from './pages/PromotionRequests';
 import Register from './pages/Register';
-import UserList from './pages/UserList';
+import Dashboard from './pages/Dashboard';
+import Profile from './pages/Profile';
+import Activities from './pages/Activities';
+import MyActivities from './pages/MyActivities';
+import Users from './pages/Users';
+import Promotions from './pages/Promotions';
+import Spinner from './components/ui/Spinner';
 
-function App() {
+export default function App() {
+  const { loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <Spinner size="lg" />
+      </div>
+    );
+  }
+
   return (
-    <AuthProvider>
-      <Router>
-        <div className="min-h-screen bg-gray-100">
-          <Navbar />
-          <Routes>
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
-            <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-            <Route path="/activities" element={<ProtectedRoute><ActivityList /></ProtectedRoute>} />
-            <Route path="/create-activity" element={<ProtectedRoute><CreateActivity /></ProtectedRoute>} />
-            <Route path="/users" element={<ProtectedRoute><UserList /></ProtectedRoute>} />
-            <Route path="/promotion-requests" element={<ProtectedRoute><PromotionRequests /></ProtectedRoute>} />
-            <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-          </Routes>
-        </div>
-      </Router>
-    </AuthProvider>
+    <Routes>
+      {/* Public routes */}
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+
+      {/* Protected app shell */}
+      <Route
+        element={
+          <ProtectedRoute>
+            <AppLayout />
+          </ProtectedRoute>
+        }
+      >
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/profile" element={<Profile />} />
+        <Route path="/my-activities" element={<MyActivities />} />
+        <Route
+          path="/activities"
+          element={
+            <ProtectedRoute allowedRoles={['COORDINATOR']}>
+              <Activities />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/users"
+          element={
+            <ProtectedRoute allowedRoles={['COORDINATOR', 'ADMIN']}>
+              <Users />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/promotions"
+          element={
+            <ProtectedRoute allowedRoles={['ADMIN']}>
+              <Promotions />
+            </ProtectedRoute>
+          }
+        />
+      </Route>
+
+      {/* Fallback */}
+      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+    </Routes>
   );
 }
-
-export default App;
-

@@ -1,101 +1,68 @@
-import axios from 'axios';
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useState, useEffect, useCallback } from 'react';
+import api from '../api/axios';
+import toast from 'react-hot-toast';
 
-const AuthContext = createContext();
+export const AuthContext = createContext(null);
 
-export const useAuth = () => useContext(AuthContext);
-
-export const AuthProvider = ({ children }) => {
+export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
+  const [token, setToken] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const api = useMemo(
-    () =>
-      axios.create({
-        baseURL: 'https://docpilot-t2rn.onrender.com/api',
-      }),
-    []
-  );
-
-  const login = async (email, password) => {
-    try {
-      const response = await api.post('/auth/login', { email, password });
-      const { token } = response.data.data;
-      localStorage.setItem('token', token);
-      // Decode token to get user info (simple decode, or use jwt-decode)
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      setUser({ id: payload.id, role: payload.role });
-      return { success: true };
-    } catch (error) {
-      return { success: false, message: error.response?.data?.message || 'Login failed' };
-    }
-  };
-
-  const register = async (userData) => {
-    try {
-      await api.post('/auth/register', userData);
-      return { success: true };
-    } catch (error) {
-      return { success: false, message: error.response?.data?.message || 'Registration failed' };
-    }
-  };
-
-  const logout = () => {
-    localStorage.removeItem('token');
-    setUser(null);
-  };
-
+  // Restore session on mount
   useEffect(() => {
-    const requestInterceptor = api.interceptors.request.use((config) => {
-      const token = localStorage.getItem('token');
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
-      }
-      return config;
-    });
-
-    const responseInterceptor = api.interceptors.response.use(
-      (response) => response,
-      (error) => {
-        if (error.response?.status === 401) {
-          logout();
-        }
-        return Promise.reject(error);
-      }
-    );
-
-    return () => {
-      api.interceptors.request.eject(requestInterceptor);
-      api.interceptors.response.eject(responseInterceptor);
-    };
-  }, [api]);
-
-  const fetchUserDashboard = async () => {
-    try {
-      const response = await api.get('/users/getUserDashboard');
-      setUser(response.data.data.user);
-    } catch (error) {
-      console.error('Failed to fetch user dashboard', error);
-    }
-  };
-
-  useEffect(() => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      try {
-        const payload = JSON.parse(atob(token.split('.')[1]));
-        setUser({ id: payload.id, role: payload.role });
-        fetchUserDashboard();
-      } catch (error) {
-        logout();
-      }
+    const savedToken = localStorage.getItem('docpilot_token');
+    const savedUser = localStorage.getItem('docpilot_user');
+    if (savedToken && savedUser) {
+      setToken(savedToken);
+      setUser(JSON.parse(savedUser));
     }
     setLoading(false);
   }, []);
 
-  return (
-    <AuthContext.Provider value={{ user, login, register, logout, api, loading }}>
-      {children}
-    </AuthContext.Provider>
-  );
-};
+  const login = useCallback(async (email, password) => {
+    const res = await api.post('/auth/login', { email, password });
+    const { token: jwt, role } = res.data.data;
+
+    // Decode minimal user info from JWT
+    const payload = JSON.parse(atob(jwt.split('.')[1]));
+    const userData = { id: payload.id, role };
+
+    localStorage.setItem('docpilot_token', jwt);
+    localStorage.setItem('docpilot_user', JSON.stringify(userData));
+    setToken(jwt);
+    setUser(userData);
+    toast.success('Welcome back!');
+    return userData;
+  }, []);
+
+  const register = useCallback(async (username, email, password) => {
+    await api.post('/auth/register', { username, email, password });
+    toast.success('Registration successful! Please log in.');
+  }, []);
+
+  const logout = useCallback(async () => {
+    try {
+      await api.post('/auth/logout');
+    } catch {
+      // Ignore — logout is client-side anyway
+    }
+    localStorage.removeItem('docpilot_token');
+    localStorage.removeItem('docpilot_user');
+    setToken(null);
+    setUser(null);
+    toast.success('Logged out');
+  }, []);
+
+  const value = {
+    user,
+    token,
+    loading,
+    isAuthenticated: !!token,
+    login,
+    register,
+    logout,
+  };
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}

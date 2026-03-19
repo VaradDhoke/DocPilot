@@ -1,121 +1,122 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { UserPlus } from 'lucide-react';
+import { useAuth } from '../hooks/useAuth';
+import Input from '../components/ui/Input';
+import Spinner from '../components/ui/Spinner';
 
-const Register = () => {
-  const [formData, setFormData] = useState({
-    username: '',
-    email: '',
-    password: '',
-    year: '',
-    branch: '',
-    div: '',
-    rollNo: '',
-  });
-  const [error, setError] = useState('');
-  const { register } = useAuth();
+const schema = z.object({
+  username: z.string().min(2, 'Username must be at least 2 characters'),
+  email: z.string().email('Enter a valid email'),
+  password: z.string().min(6, 'Password must be at least 6 characters'),
+  confirmPassword: z.string(),
+}).refine((data) => data.password === data.confirmPassword, {
+  message: 'Passwords do not match',
+  path: ['confirmPassword'],
+});
+
+export default function Register() {
+  const { register: registerUser } = useAuth();
   const navigate = useNavigate();
+  const [serverError, setServerError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({ resolver: zodResolver(schema) });
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    const result = await register(formData);
-    if (result.success) {
-      navigate('/login');
-    } else {
-      setError(result.message);
+  const onSubmit = async (data) => {
+    setServerError('');
+    setIsSubmitting(true);
+    try {
+      await registerUser(data.username, data.email, data.password);
+      navigate('/login', { replace: true });
+    } catch (err) {
+      setServerError(err.response?.data?.message || 'Registration failed. Please try again.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="flex justify-center items-center min-h-screen">
-      <form onSubmit={handleSubmit} className="bg-white p-6 rounded shadow-md w-96">
-        <h2 className="text-2xl mb-4">Register</h2>
-        {error && <p className="text-red-500 mb-4">{error}</p>}
-        <div className="mb-4">
-          <label className="block text-gray-700">Username</label>
-          <input
-            type="text"
-            name="username"
-            value={formData.username}
-            onChange={handleChange}
-            className="w-full p-2 border border-gray-300 rounded"
-            required
-          />
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-secondary-50 via-white to-primary-50 px-4">
+      <div className="w-full max-w-md">
+        {/* Logo */}
+        <div className="mb-8 text-center">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-600 shadow-lg shadow-primary-200">
+            <span className="text-xl font-bold text-white">D</span>
+          </div>
+          <h1 className="text-2xl font-bold text-gray-900">Create an account</h1>
+          <p className="mt-1 text-sm text-gray-500">Join NSS DocPilot as a volunteer</p>
         </div>
-        <div className="mb-4">
-          <label className="block text-gray-700">Email</label>
-          <input
-            type="email"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
-            className="w-full p-2 border border-gray-300 rounded"
-            required
-          />
-        </div>
-        <div className="mb-4">
-          <label className="block text-gray-700">Password</label>
-          <input
-            type="password"
-            name="password"
-            value={formData.password}
-            onChange={handleChange}
-            className="w-full p-2 border border-gray-300 rounded"
-            required
-          />
-        </div>
-        <div className="mb-4">
-          <label className="block text-gray-700">Year (optional)</label>
-          <select name="year" value={formData.year} onChange={handleChange} className="w-full p-2 border border-gray-300 rounded">
-            <option value="">Select Year</option>
-            <option value="SE">SE</option>
-            <option value="TE">TE</option>
-          </select>
-        </div>
-        <div className="mb-4">
-          <label className="block text-gray-700">Branch (optional)</label>
-          <select name="branch" value={formData.branch} onChange={handleChange} className="w-full p-2 border border-gray-300 rounded">
-            <option value="">Select Branch</option>
-            <option value="COMPS">COMPS</option>
-            <option value="AI&DS">AI&DS</option>
-            <option value="IT">IT</option>
-            <option value="MECH">MECH</option>
-            <option value="CHEM">CHEM</option>
-            <option value="CIVIL">CIVIL</option>
-            <option value="CIVIL&INFRA">CIVIL&INFRA</option>
-            <option value="EXTC">EXTC</option>
-          </select>
-        </div>
-        <div className="mb-4">
-          <label className="block text-gray-700">Division (optional)</label>
-          <select name="div" value={formData.div} onChange={handleChange} className="w-full p-2 border border-gray-300 rounded">
-            <option value="">Select Division</option>
-            <option value="A">A</option>
-            <option value="B">B</option>
-            <option value="C">C</option>
-          </select>
-        </div>
-        <div className="mb-4">
-          <label className="block text-gray-700">Roll No (optional)</label>
-          <input
-            type="text"
-            name="rollNo"
-            value={formData.rollNo}
-            onChange={handleChange}
-            className="w-full p-2 border border-gray-300 rounded"
-          />
-        </div>
-        <button type="submit" className="w-full bg-blue-600 text-white p-2 rounded">Register</button>
-        <p className="mt-4 text-center">
-          Already have an account? <Link to="/login" className="text-blue-600">Login</Link>
-        </p>
-      </form>
+
+        {/* Form */}
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className="rounded-2xl border border-gray-200 bg-white p-8 shadow-xl shadow-gray-100"
+        >
+          {serverError && (
+            <div className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
+              {serverError}
+            </div>
+          )}
+
+          <div className="space-y-5">
+            <Input
+              id="username"
+              label="Username"
+              placeholder="johndoe"
+              error={errors.username?.message}
+              {...register('username')}
+            />
+            <Input
+              id="email"
+              label="Email address"
+              type="email"
+              placeholder="you@example.com"
+              error={errors.email?.message}
+              {...register('email')}
+            />
+            <Input
+              id="password"
+              label="Password"
+              type="password"
+              placeholder="••••••••"
+              error={errors.password?.message}
+              {...register('password')}
+            />
+            <Input
+              id="confirmPassword"
+              label="Confirm Password"
+              type="password"
+              placeholder="••••••••"
+              error={errors.confirmPassword?.message}
+              {...register('confirmPassword')}
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="btn-primary mt-6 w-full"
+          >
+            {isSubmitting ? <Spinner size="sm" className="text-white" /> : <UserPlus className="h-4 w-4" />}
+            {isSubmitting ? 'Creating account…' : 'Create account'}
+          </button>
+
+          <p className="mt-6 text-center text-sm text-gray-500">
+            Already have an account?{' '}
+            <Link to="/login" className="font-medium text-primary-600 hover:text-primary-700">
+              Sign in
+            </Link>
+          </p>
+        </form>
+      </div>
     </div>
   );
-};
-
-export default Register;
+}
