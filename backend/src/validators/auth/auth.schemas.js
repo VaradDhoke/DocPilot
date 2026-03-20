@@ -22,3 +22,17 @@ export const loginBodySchema = z
     password: nonEmptyStringSchema,
   })
   .strict();
+
+export const forgotPasswordBodySchema = z
+  .object({
+    email: z.string().trim().email("Invalid email address"),
+  })
+  .strict();
+
+export const resetPasswordBodySchema = z
+  .object({
+    email: z.string().trim().email("Invalid email address"),
+    otp: z.string().trim().length(6, "OTP must be 6 digits"),
+    newPassword: z.string().min(8, "Password must be at least 8 characters"),
+  })
+  .strict();

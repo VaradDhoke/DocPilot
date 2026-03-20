@@ -69,6 +69,16 @@ const userSchema = new mongoose.Schema(
             default: [],
         },
 
+        resetOtp: {
+            type: String,
+            default: null,
+        },
+
+        resetOtpExpires: {
+            type: Date,
+            default: null,
+        },
+
         activities: {
             type: [String],
             ref: "Activity",

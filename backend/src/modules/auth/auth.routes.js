@@ -1,8 +1,8 @@
 import express from 'express';
 import { authenticate } from '../../middleware/auth.middleware.js';
 import { validate } from '../../middleware/validate.middleware.js';
-import { login, logout, register } from './auth.controller.js';
-import { loginBodySchema, registerBodySchema } from '../../validators/auth/auth.schemas.js';
+import { login, logout, register, forgotPassword, resetPassword } from './auth.controller.js';
+import { loginBodySchema, registerBodySchema, forgotPasswordBodySchema, resetPasswordBodySchema } from '../../validators/auth/auth.schemas.js';
 
 const router = express.Router();
 
@@ -49,30 +49,8 @@ const router = express.Router();
  *                   example: "User Registered successfully"
  *       400:
  *         description: Bad request - missing required fields
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 success:
- *                   type: boolean
- *                   example: false
- *                 message:
- *                   type: string
- *                   example: "Username and password are required"
  *       500:
  *         description: Internal server error
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 success:
- *                   type: boolean
- *                   example: false
- *                 message:
- *                   type: string
- *                   example: "Failed to submit data"
  */
 router.post(
     "/register",
@@ -106,46 +84,10 @@ router.post(
  *     responses:
  *       200:
  *         description: Login successful
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 success:
- *                   type: boolean
- *                   example: true
- *                 token:
- *                   type: string
- *                   description: JWT token
- *                 role:
- *                   type: string
- *                   description: User's role
  *       400:
  *         description: Bad request - missing required fields
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 success:
- *                   type: boolean
- *                   example: false
- *                 message:
- *                   type: string
- *                   example: "Email and password are both required"
  *       401:
  *         description: Invalid credentials
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 success:
- *                   type: boolean
- *                   example: false
- *                 message:
- *                   type: string
- *                   example: "Invalid credentials"
  *       500:
  *         description: Internal server error
  */
@@ -166,6 +108,39 @@ router.post(
  *     responses:
  *       200:
  *         description: Logout successful
+ *       401:
+ *         description: Unauthorized - authentication required
+ *       500:
+ *         description: Internal server error
+ */
+router.post(
+    "/logout",
+    authenticate,
+    logout
+);
+
+/**
+ * @swagger
+ * /auth/forgot-password:
+ *   post:
+ *     summary: Request a password reset OTP
+ *     tags: [Auth]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 format: email
+ *                 description: Registered email address
+ *     responses:
+ *       200:
+ *         description: OTP sent (always returns success to prevent email enumeration)
  *         content:
  *           application/json:
  *             schema:
@@ -176,11 +151,48 @@ router.post(
  *                   example: true
  *                 message:
  *                   type: string
- *                   example: "Logged out successfully"
- *       401:
- *         description: Unauthorized - authentication required
+ *                   example: "If this email is registered, you will receive a password reset code."
+ *       400:
+ *         description: Validation error
  *       500:
  *         description: Internal server error
+ */
+router.post(
+    "/forgot-password",
+    validate({ body: forgotPasswordBodySchema }),
+    forgotPassword
+);
+
+/**
+ * @swagger
+ * /auth/reset-password:
+ *   post:
+ *     summary: Reset password using OTP
+ *     tags: [Auth]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *               - otp
+ *               - newPassword
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 format: email
+ *                 description: Email used in forgot-password
+ *               otp:
+ *                 type: string
+ *                 description: 6-digit OTP received via email
+ *               newPassword:
+ *                 type: string
+ *                 description: New password (min 8 characters)
+ *     responses:
+ *       200:
+ *         description: Password reset successfully
  *         content:
  *           application/json:
  *             schema:
@@ -188,15 +200,19 @@ router.post(
  *               properties:
  *                 success:
  *                   type: boolean
- *                   example: false
+ *                   example: true
  *                 message:
  *                   type: string
- *                   example: "Failed to logout"
+ *                   example: "Password reset successfully. You can now log in."
+ *       400:
+ *         description: Invalid or expired OTP
+ *       500:
+ *         description: Internal server error
  */
 router.post(
-    "/logout",
-    authenticate,
-    logout
+    "/reset-password",
+    validate({ body: resetPasswordBodySchema }),
+    resetPassword
 );
 
 export default router;
