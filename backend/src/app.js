@@ -6,6 +6,7 @@ import routes from './modules/index.js';
 import swaggerUi from 'swagger-ui-express';
 import swaggerSpec from './config/swagger.js';
 import morgan from 'morgan';
+import path from 'path';
 
 const app = express();
 app.use(morgan('dev')); // Logging middleware
