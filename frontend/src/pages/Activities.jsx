@@ -16,13 +16,13 @@ import {
   Users as UsersIcon,
 } from 'lucide-react';
 import Card from '../components/ui/Card';
-import Badge from '../components/ui/Badge';
 import Modal from '../components/ui/Modal';
 import Input from '../components/ui/Input';
 import Spinner from '../components/ui/Spinner';
 import EmptyState from '../components/ui/EmptyState';
 import { useMyActivities } from '../hooks/useActivities';
 import { activityService } from '../services/activityService';
+import { useUsers } from '../hooks/useUsers';
 
 const activitySchema = z.object({
   activityName: z.string().min(1, 'Activity name is required'),
@@ -34,10 +34,13 @@ const activitySchema = z.object({
 export default function Activities() {
   const queryClient = useQueryClient();
   const { data: activities, isLoading } = useMyActivities();
+  const { data: userData } = useUsers();
+  const volunteers = (userData?.users || userData || []).filter((user) => user.role === 'VOLUNTEER');
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [editingActivity, setEditingActivity] = useState(null);
   const [volunteerModal, setVolunteerModal] = useState(null);
-  const [volunteerIds, setVolunteerIds] = useState('');
+  const [volunteerSearch, setVolunteerSearch] = useState('');
+  const [selectedVolunteers, setSelectedVolunteers] = useState([]);
   const [isRemoving, setIsRemoving] = useState(false);
 
   const {
@@ -84,7 +87,8 @@ export default function Activities() {
       queryClient.invalidateQueries({ queryKey: ['myActivities'] });
       toast.success('Volunteers added!');
       setVolunteerModal(null);
-      setVolunteerIds('');
+      setVolunteerSearch('');
+      setSelectedVolunteers([]);
     },
     onError: (err) => toast.error(err.response?.data?.message || 'Failed to add volunteers'),
   });
@@ -95,7 +99,8 @@ export default function Activities() {
       queryClient.invalidateQueries({ queryKey: ['myActivities'] });
       toast.success('Volunteers removed!');
       setVolunteerModal(null);
-      setVolunteerIds('');
+      setVolunteerSearch('');
+      setSelectedVolunteers([]);
     },
     onError: (err) => toast.error(err.response?.data?.message || 'Failed to remove volunteers'),
   });
@@ -117,9 +122,9 @@ export default function Activities() {
   };
 
   const handleVolunteerSubmit = () => {
-    const ids = volunteerIds.split(',').map((s) => s.trim()).filter(Boolean);
+    const ids = selectedVolunteers.map((volunteer) => volunteer.id || volunteer._id);
     if (ids.length === 0) {
-      toast.error('Enter at least one user ID');
+      toast.error('Select at least one volunteer');
       return;
     }
     const activityId = volunteerModal._id || volunteerModal.id;
@@ -223,7 +228,8 @@ export default function Activities() {
                   onClick={() => {
                     setVolunteerModal(act);
                     setIsRemoving(false);
-                    setVolunteerIds('');
+                    setVolunteerSearch('');
+                    setSelectedVolunteers([]);
                   }}
                   className="btn-secondary flex-1 text-xs py-2"
                 >
@@ -233,7 +239,8 @@ export default function Activities() {
                   onClick={() => {
                     setVolunteerModal(act);
                     setIsRemoving(true);
-                    setVolunteerIds('');
+                    setVolunteerSearch('');
+                    setSelectedVolunteers([]);
                   }}
                   className="btn-secondary flex-1 text-xs py-2"
                 >
@@ -315,31 +322,50 @@ export default function Activities() {
       >
         <div className="space-y-4">
           <p className="text-sm text-gray-500">
-            Enter user IDs separated by commas for activity:{' '}
+            Search by name and select volunteers for activity:{' '}
             <strong>{volunteerModal?.activityName}</strong>
           </p>
-          <Input
-            id="volunteerIds"
-            label="User IDs"
-            placeholder="id1, id2, id3"
-            value={volunteerIds}
-            onChange={(e) => setVolunteerIds(e.target.value)}
-          />
-
-          {/* Show current volunteers if removing */}
-          {isRemoving && volunteerModal?.volunteers?.length > 0 && (
-            <div>
-              <p className="mb-2 text-xs font-semibold uppercase text-gray-400">Current Volunteers</p>
-              <div className="flex flex-wrap gap-1.5">
-                {volunteerModal.volunteers.map((v, i) => (
-                  <Badge key={i} variant="gray" className="cursor-pointer" onClick={() => {
-                    const ids = volunteerIds ? volunteerIds + ', ' + v : v;
-                    setVolunteerIds(ids);
-                  }}>
-                    {v}
-                  </Badge>
-                ))}
+          <div className="relative">
+            <Input
+              id="volunteerSearch"
+              label="Volunteers"
+              placeholder="Type a volunteer name..."
+              value={volunteerSearch}
+              onChange={(e) => setVolunteerSearch(e.target.value)}
+            />
+            {volunteerSearch.trim() && (
+              <div className="absolute z-10 mt-1 max-h-48 w-full overflow-auto rounded-lg border border-gray-200 bg-white shadow-lg">
+                {volunteers
+                  .filter((volunteer) => volunteer.username?.toLowerCase().includes(volunteerSearch.trim().toLowerCase()))
+                  .filter((volunteer) => isRemoving
+                    ? (volunteerModal?.volunteers || []).some((id) => String(id?._id || id) === String(volunteer.id || volunteer._id))
+                    : true)
+                  .filter((volunteer) => !selectedVolunteers.some((selected) => String(selected.id || selected._id) === String(volunteer.id || volunteer._id)))
+                  .slice(0, 8)
+                  .map((volunteer) => (
+                    <button
+                      type="button"
+                      key={volunteer.id || volunteer._id}
+                      onClick={() => { setSelectedVolunteers((current) => [...current, volunteer]); setVolunteerSearch(''); }}
+                      className="block w-full px-3 py-2 text-left text-sm hover:bg-gray-50"
+                    >
+                      <span className="font-medium text-gray-900">{volunteer.username}</span>
+                      <span className="ml-2 text-gray-500">{volunteer.email}</span>
+                    </button>
+                  ))}
+                {!volunteers.some((volunteer) => volunteer.username?.toLowerCase().includes(volunteerSearch.trim().toLowerCase())) && (
+                  <p className="px-3 py-2 text-sm text-gray-500">No volunteers found</p>
+                )}
               </div>
+            )}
+          </div>
+          {selectedVolunteers.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {selectedVolunteers.map((volunteer) => (
+                <button type="button" key={volunteer.id || volunteer._id} onClick={() => setSelectedVolunteers((current) => current.filter((item) => (item.id || item._id) !== (volunteer.id || volunteer._id)))} className="rounded-full bg-primary-50 px-3 py-1 text-sm text-primary-700">
+                  {volunteer.username} ×
+                </button>
+              ))}
             </div>
           )}
 
