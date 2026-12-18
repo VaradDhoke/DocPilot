@@ -97,12 +97,16 @@ export default function Activities() {
 
   const removeVolunteersMutation = useMutation({
     mutationFn: ({ id, volunteers }) => activityService.removeVolunteers(id, volunteers),
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['myActivities'] });
-      toast.success('Volunteers removed!');
-      setVolunteerModal(null);
-      setVolunteerSearch('');
-      setSelectedVolunteers([]);
+      const removedIds = new Set(variables.volunteers.map(String));
+      setVolunteerModal((current) => current && ({
+        ...current,
+        volunteers: (current.volunteers || []).filter((person) =>
+          !removedIds.has(String(person?._id || person?.id || person))
+        ),
+      }));
+      toast.success('Person removed from activity');
     },
     onError: (err) => toast.error(err.response?.data?.message || 'Failed to remove volunteers'),
   });
@@ -324,10 +328,10 @@ export default function Activities() {
       >
         <div className="space-y-4">
           <p className="text-sm text-gray-500">
-            Search by name and select volunteers for activity:{' '}
+            {isRemoving ? 'People assigned to activity: ' : 'Search by name and select people for activity: '}
             <strong>{volunteerModal?.activityName}</strong>
           </p>
-          <div className="relative">
+          {!isRemoving && <div className="relative">
             <Input
               id="volunteerSearch"
               label="Volunteers"
@@ -360,8 +364,8 @@ export default function Activities() {
                 )}
               </div>
             )}
-          </div>
-          {selectedVolunteers.length > 0 && (
+          </div>}
+          {!isRemoving && selectedVolunteers.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {selectedVolunteers.map((volunteer) => (
                 <button type="button" key={volunteer.id || volunteer._id} onClick={() => setSelectedVolunteers((current) => current.filter((item) => (item.id || item._id) !== (volunteer.id || volunteer._id)))} className="rounded-full bg-primary-50 px-3 py-1 text-sm text-primary-700">
@@ -371,20 +375,52 @@ export default function Activities() {
             </div>
           )}
 
+          {isRemoving && (
+            <div className="max-h-64 space-y-2 overflow-y-auto">
+              {(volunteerModal?.volunteers || []).map((person) => {
+                const personId = String(person?._id || person?.id || person);
+                const user = assignableUsers.find((item) => String(item.id || item._id) === personId);
+                return (
+                  <div key={personId} className="flex items-center justify-between rounded-lg border border-gray-100 px-3 py-2">
+                    <div>
+                      <p className="text-sm font-medium text-gray-900">{user?.username || 'Unknown user'}</p>
+                      {user && <p className="text-xs text-gray-500">{user.role === 'COORDINATOR' ? 'Coordinator' : 'Volunteer'} · {user.email}</p>}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removeVolunteersMutation.mutate({
+                        id: volunteerModal._id || volunteerModal.id,
+                        volunteers: [personId],
+                      })}
+                      disabled={removeVolunteersMutation.isPending}
+                      className="btn-danger px-3 py-1.5 text-xs"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                );
+              })}
+              {(!volunteerModal?.volunteers || volunteerModal.volunteers.length === 0) && (
+                <p className="py-3 text-center text-sm text-gray-500">No one is assigned to this activity.</p>
+              )}
+            </div>
+          )}
+
           <div className="flex justify-end gap-3 pt-2">
-            <button onClick={() => setVolunteerModal(null)} className="btn-secondary">
+            <button type="button" onClick={() => setVolunteerModal(null)} className="btn-secondary">
               Cancel
             </button>
-            <button
+            {!isRemoving && <button
+              type="button"
               onClick={handleVolunteerSubmit}
               disabled={addVolunteersMutation.isPending || removeVolunteersMutation.isPending}
-              className={isRemoving ? 'btn-danger' : 'btn-primary'}
+              className="btn-primary"
             >
-              {(addVolunteersMutation.isPending || removeVolunteersMutation.isPending) && (
+              {addVolunteersMutation.isPending && (
                 <Spinner size="sm" className="text-white" />
               )}
-              {isRemoving ? 'Remove' : 'Add'}
-            </button>
+              Add
+            </button>}
           </div>
         </div>
       </Modal>
