@@ -35,7 +35,9 @@ export default function Activities() {
   const queryClient = useQueryClient();
   const { data: activities, isLoading } = useMyActivities();
   const { data: userData } = useUsers();
-  const volunteers = (userData?.users || userData || []).filter((user) => user.role === 'VOLUNTEER');
+  const assignableUsers = (userData?.users || userData || []).filter((user) =>
+    ['VOLUNTEER', 'COORDINATOR'].includes(user.role)
+  );
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [editingActivity, setEditingActivity] = useState(null);
   const [volunteerModal, setVolunteerModal] = useState(null);
@@ -335,26 +337,26 @@ export default function Activities() {
             />
             {volunteerSearch.trim() && (
               <div className="absolute z-10 mt-1 max-h-48 w-full overflow-auto rounded-lg border border-gray-200 bg-white shadow-lg">
-                {volunteers
-                  .filter((volunteer) => volunteer.username?.toLowerCase().includes(volunteerSearch.trim().toLowerCase()))
-                  .filter((volunteer) => isRemoving
-                    ? (volunteerModal?.volunteers || []).some((id) => String(id?._id || id) === String(volunteer.id || volunteer._id))
+                {assignableUsers
+                  .filter((user) => user.username?.toLowerCase().includes(volunteerSearch.trim().toLowerCase()))
+                  .filter((user) => isRemoving
+                    ? (volunteerModal?.volunteers || []).some((id) => String(id?._id || id) === String(user.id || user._id))
                     : true)
-                  .filter((volunteer) => !selectedVolunteers.some((selected) => String(selected.id || selected._id) === String(volunteer.id || volunteer._id)))
+                  .filter((user) => !selectedVolunteers.some((selected) => String(selected.id || selected._id) === String(user.id || user._id)))
                   .slice(0, 8)
-                  .map((volunteer) => (
+                  .map((user) => (
                     <button
                       type="button"
-                      key={volunteer.id || volunteer._id}
-                      onClick={() => { setSelectedVolunteers((current) => [...current, volunteer]); setVolunteerSearch(''); }}
+                      key={user.id || user._id}
+                      onClick={() => { setSelectedVolunteers((current) => [...current, user]); setVolunteerSearch(''); }}
                       className="block w-full px-3 py-2 text-left text-sm hover:bg-gray-50"
                     >
-                      <span className="font-medium text-gray-900">{volunteer.username}</span>
-                      <span className="ml-2 text-gray-500">{volunteer.email}</span>
+                      <span className="font-medium text-gray-900">{user.username}</span>
+                      <span className="ml-2 text-gray-500">{user.role === 'COORDINATOR' ? 'Coordinator' : 'Volunteer'} · {user.email}</span>
                     </button>
                   ))}
-                {!volunteers.some((volunteer) => volunteer.username?.toLowerCase().includes(volunteerSearch.trim().toLowerCase())) && (
-                  <p className="px-3 py-2 text-sm text-gray-500">No volunteers found</p>
+                {!assignableUsers.some((user) => user.username?.toLowerCase().includes(volunteerSearch.trim().toLowerCase())) && (
+                  <p className="px-3 py-2 text-sm text-gray-500">No matching users found</p>
                 )}
               </div>
             )}
